@@ -1,3 +1,4 @@
+import { SEAL } from "./seal.js";
 /* =====================================================================
    포스터 → 안내 + 퀴즈 자동 생성
 
@@ -213,11 +214,16 @@ async function analyze(env, id, zone, imageB64) {
 }
 
 /* ---------- 게임용 (공개) ---------- */
-export async function publicContent(env, json) {
+// plain = 관리자 PIN 이 맞을 때만 정답·코드를 그대로 (인쇄용). 학생에게는 seal.js 로 가린 판
+export async function publicContent(env, json, plain = false) {
   const rows = (await env.DB.prepare(`SELECT id, zone, title, team, summary, points, quizzes, code, sort, updated_at FROM posters WHERE status='published' ORDER BY zone, sort, id`).all()).results;
   const zones = {};
-  for (const r of rows) (zones[r.zone] ||= []).push({ id: r.id, title: r.title, team: r.team, summary: r.summary, points: JSON.parse(r.points), quizzes: JSON.parse(r.quizzes), code: r.code, v: r.updated_at });
-  return json({ version: (await getMeta(env, "contentVersion")) || "0", locked: await isLocked(env), zones }, 200, { "Cache-Control": "public, max-age=30" });
+  for (const r of rows) {
+    const quizzes = JSON.parse(r.quizzes);
+    (zones[r.zone] ||= []).push({ id: r.id, title: r.title, team: r.team, summary: r.summary, points: JSON.parse(r.points),
+      quizzes: plain ? quizzes : quizzes.map(SEAL.sealQ), code: plain || !r.code ? r.code : SEAL.codeKey(r.code), v: r.updated_at });
+  }
+  return json({ version: (await getMeta(env, "contentVersion")) || "0", locked: await isLocked(env), plain, zones }, 200, { "Cache-Control": plain ? "private, no-store" : "public, max-age=30" });
 }
 export async function thumb(env, id, any = false, big = false) {
   const r = await env.DB.prepare(`SELECT thumb, view FROM posters WHERE id=?1 ${any ? "" : "AND status='published'"}`).bind(id).first();

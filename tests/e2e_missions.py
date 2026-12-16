@@ -1,5 +1,6 @@
 """돌발 미션 · 코드 입력 · 미니게임 · 투표 · 점수 · 기록 전송까지 한 바퀴 도는 E2E 테스트.
 
+
     python -m http.server 8765 -d app          # 다른 터미널에서
     python tests/mock_record_server.py         # 다른 터미널에서 (기록 받는 가짜 시트, 8766)
     python tests/e2e_missions.py 390 844 phone # 휴대폰 크기
@@ -9,6 +10,14 @@
 """
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+
+# 정답을 가린 배포판(dist)을 시험할 때: SEALED=1 이면 원본 app/questions.js 의 정답을 시험 쪽에서만 씀
+import subprocess as _sp, json as _json, pathlib as _pl
+PLAIN_JS = ""
+if os.environ.get("SEALED"):
+    _q = _pl.Path(__file__).resolve().parent.parent / "app" / "questions.js"
+    _g = _sp.run(["node", "-e", "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(JSON.stringify(window.GAME))", str(_q)], capture_output=True, text=True, check=True).stdout
+    PLAIN_JS = "window.__PLAIN = " + _g + ";"
 BASE = os.environ.get("BASE_URL", "http://localhost:8765")
 MOCK = os.environ.get("MOCK_URL", "http://localhost:8766/exec")
 SHOTS = os.environ.get("SHOTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shots"))
@@ -33,14 +42,14 @@ async def answer_q(pg, key, q):
         await pg.fill(f'[data-key="{key}"][data-in]', q["answer"][0]); await click(pg, f'[data-key="{key}"][data-check]')
 async def main(w,h,tag):
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={"width":w,"height":h}, device_scale_factor=2 if w<500 else 1)
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None); pg = await b.new_page(viewport={"width":w,"height":h}, device_scale_factor=2 if w<500 else 1); (await pg.add_init_script(PLAIN_JS)) if PLAIN_JS else None
         errs=[]; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type=="error" else None)
         await pg.goto(BASE + "/index.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.evaluate(f"GAME.recordUrl='{MOCK}'")
         await pg.fill("#sid","10507"); await pg.fill("#nm","미션테스트"); await click(pg, "#seg button[data-g=A]"); await click(pg, "#go"); await click(pg, "#ok"); await pg.wait_for_timeout(700)
         await pg.screenshot(path=SH+tag+"-home.png", full_page=True)
         await click(pg, ".zc[data-zone=g1]"); await pg.wait_for_timeout(300)
-        info = await pg.evaluate("""() => { const g=__game; const z=g.zoneById('g1'); const su=g.zoneSetup(z); return {items:su.items.map(it=>it.kind==='ev'?{type:'ev'}:z.pool[it.i]), code:su.code, sur:su.sur.map(i=>z.surprise[i])}; }""")
+        info = await pg.evaluate("""() => { const g=__game; const z=g.zoneById('g1'); const su=g.zoneSetup(z); return {items:su.items.map(it=>it.kind==='ev'?{type:'ev'}:(window.__PLAIN||GAME).zones.find(x=>x.id===z.id).pool[it.i]), code:su.code, sur:su.sur.map(i=>(window.__PLAIN||GAME).zones.find(x=>x.id===z.id).surprise[i])}; }""")
         await answer_q(pg, "z|g1|0", info["items"][0]); await pg.wait_for_timeout(300)
         # wait for surprise alarm
         for _ in range(25):
@@ -92,8 +101,8 @@ async def main(w,h,tag):
         await click(pg, ".vote label >> nth=2"); await click(pg, "#vok"); await pg.wait_for_timeout(500)
         if await pg.is_visible(".alarm"): await click(pg, "#alt"); await pg.wait_for_timeout(200)
         # code input: poster codes all g1, booth code, wrong
-        codes = await pg.evaluate("__game.zoneById('g1').posters.map(p=>p.code)")
-        booth = await pg.evaluate("__game.zoneById('g2').booths[0].code")
+        codes = await pg.evaluate("((window.__PLAIN||GAME).zones.find(x=>x.id==='g1')).posters.map(p=>p.code)")
+        booth = await pg.evaluate("((window.__PLAIN||GAME).zones.find(x=>x.id==='g2')).booths[0].code")
         await click(pg, "#fab"); await pg.wait_for_timeout(200)
         await pg.fill("#cin","없는코드"); await click(pg, "#cok"); await pg.wait_for_timeout(100)
         for c in codes: await pg.fill("#cin",c); await click(pg, "#cok"); await pg.wait_for_timeout(60)

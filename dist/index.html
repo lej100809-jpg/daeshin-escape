@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2620">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>대신고 성과공유회 방탈출</title>
+<meta name="claude:search" content="학교 성과공유회용 방탈출 게임으로 휴대폰과 태블릿에서 한다. 학번과 조를 입력하고 학교 3D 지도에서 존을 눌러 포스터 속 단서로 문제를 풀어 낱말, 방향, 색깔, 기호, 숫자 다이얼 자물쇠를 연다. 돌발 미션 알림, 포스터 숨은 코드 수집 도감, 발표 코드, 인기 포스터 투표, 카드 짝 맞추기와 OX 스피드 미니게임으로 점수를 모아 순위를 겨룬다.">
+<style>
+@font-face{font-family:Paperlogy;font-weight:400;font-display:swap;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2")}
+@font-face{font-family:Paperlogy;font-weight:600;font-display:swap;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2")}
+@font-face{font-family:Paperlogy;font-weight:800;font-display:swap;src:url(fonts/Paperlogy-8ExtraBold.woff2) format("woff2")}
+/* 대신고 교표 색: 짙은 초록(#004B3D) + 회색(#807F83). 바탕은 짙은 초록, 글자는 종이색, 강조는 황동 한 가지. */
+:root{--bg:#0B2620;--card:#10362D;--card2:#174538;--line:#2F5E50;--text:#F3EEDF;--muted:#B3BAB6;--good:#57C79B;--bad:#F2836F;--gold:#D4A93C;--brass:#D4A93C;--ink:#0B2620;--z:#9CCFB9;--pad:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Paperlogy,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+body{min-height:100dvh;padding-top:env(safe-area-inset-top);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--z);outline-offset:2px}
+#app{max-width:560px;margin:0 auto;padding:0 var(--pad) calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:800}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font-size:17px;font-weight:600;color:var(--ink);background:var(--z);cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold)}
+.btn.small{display:inline-block;width:auto;padding:9px 14px;font-size:14px;border-radius:10px;min-height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+input.field{width:100%;font-size:17px;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:#081D18;color:var(--text);outline:none}
+input.field:focus{border-color:var(--z)}
+label.lab{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(--muted)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:14px 0;border-radius:12px;border:1.5px solid var(--line);background:#081D18;color:var(--text);font-size:17px;font-weight:600}
+.seg button.on{background:var(--z);border-color:var(--z);color:var(--ink)}
+.hero{padding:44px 4px 8px;text-align:center}
+.hero .emb{display:block;width:112px;height:112px;margin:0 auto 18px}
+.hero .kicker{font-size:14px;font-weight:600;color:var(--brass);margin-bottom:8px}
+.hero h1{font-size:30px;line-height:1.22;letter-spacing:-.5px}
+.hero p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,38,32,.94);backdrop-filter:blur(8px);padding:12px var(--pad) 10px;margin:0 calc(-1 * var(--pad));border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;gap:8px}
+.top .ttl{font-weight:800;font-size:16px;flex:1;user-select:none;cursor:default}
+.chip{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);white-space:nowrap;color:var(--text)}
+button.chip{cursor:pointer}
+.chip.score{background:rgba(212,169,60,.14);border-color:rgba(212,169,60,.4);color:var(--gold);font-size:13px}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:var(--brass);border-radius:99px;transition:width .5s}
+.pending{font-size:12px;color:var(--gold);margin-top:6px}
+.pending:empty{display:none}
+.surbar{display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px 12px;border-radius:12px;background:#A6501A;color:#fff;font-weight:600;font-size:14px;cursor:pointer;border:0;width:100%;text-align:left}
+.surbar b{margin-left:auto;font-size:16px;font-variant-numeric:tabular-nums}
+.mapcard{padding:12px 0 10px}
+.mapcard .head{display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px}
+.mapwrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mapwrap::-webkit-scrollbar{display:none}
+.mapinner{width:860px;padding:0 10px}
+.mapinner svg{display:block;width:100%;height:auto;border-radius:10px}
+.mapinner.big{width:1280px}
+.room{cursor:pointer;transition:fill-opacity .2s}
+.room.zr{stroke-width:260px;stroke-opacity:1}
+.room.zr.done{fill-opacity:.5!important}
+.room.zr.next{animation:pulse 1.4s ease-in-out infinite}
+.room.zr.lockz{fill-opacity:.12!important}
+@keyframes pulse{50%{stroke-opacity:.25}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 14px 0;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{width:10px;height:10px;border-radius:3px;display:inline-block}
+.zl{display:grid;gap:10px;margin-top:14px}
+.zc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.zc .dot{width:44px;height:50px;flex:none;display:grid;place-items:center;padding-bottom:8px;font-weight:800;font-size:18px;color:var(--ink);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.zc .meta{flex:1}
+.zc .nm{font-weight:800;font-size:17px}
+.zc .pl{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zc .st{font-size:12px;font-weight:600;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pips{display:inline-flex;gap:4px}
+.pips i{width:9px;height:9px;border-radius:50%;background:var(--card2);border:1px solid var(--line)}
+.pips i.on{background:var(--good);border-color:var(--good)}
+.tag{font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;background:var(--card2);color:var(--muted)}
+.tag.ev{background:rgba(212,169,60,.14);color:var(--gold)}
+.tag.ok{background:rgba(52,211,153,.15);color:var(--good)}
+.tag.next{background:rgba(156,207,185,.16);color:#A8DCC5}
+.zc.locked{opacity:.45}
+.zc.done{border-color:rgba(52,211,153,.5)}
+.zhead{margin:0 calc(-1 * var(--pad));padding:18px var(--pad);background:var(--card);background:color-mix(in srgb,var(--z) 16%,var(--bg));border-bottom:3px solid var(--z)}
+.back{background:none;border:0;color:var(--text);font-size:15px;font-weight:600;padding:8px 0;cursor:pointer}
+.zhead h2{font-size:26px;margin-top:8px}
+.zhead .pl{color:var(--muted);font-size:13px;margin-top:4px}
+.zhead .story{margin-top:12px;font-size:14.5px;line-height:1.6;max-width:720px}
+.pillrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lockname{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+.guide .gl{display:flex;gap:10px;overflow-x:auto;margin:12px -4px 0;padding:0 4px 6px;scroll-snap-type:x mandatory}
+.guide .gp{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.guide .gp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#081D18}
+.guide .gt{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.guide .gm{font-size:12px;color:var(--muted)}
+.gimg{display:block;width:100%;max-height:52dvh;object-fit:contain;border-radius:10px;background:#081D18}
+.gpts{margin:12px 0 0;padding-left:20px;line-height:1.65}
+.gpts li{margin:2px 0}
+.clues{display:grid;gap:8px;margin-top:10px}
+.clue{border-radius:12px;border:1.5px dashed var(--line);padding:10px 4px;text-align:center;min-height:70px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.clue .p{font-size:11.5px;color:var(--muted)}
+.clue .d{font-size:24px;font-weight:800;color:var(--z);line-height:1.2}
+.clue.on{border-style:solid;border-color:var(--z);background:rgba(255,255,255,.03)}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);vertical-align:middle}
+.ar{font-family:"Apple SD Gothic Neo","Segoe UI Symbol","Noto Sans Symbols 2",system-ui,sans-serif;font-size:1.35em;font-weight:800;line-height:1}
+.cn{font-size:12px;font-weight:600;color:var(--text);display:block}
+.qs{display:block}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.q .no{font-size:12px;font-weight:600;color:var(--z);display:flex;gap:6px;align-items:center}
+.q .no .ty{font-size:11px;padding:2px 6px;border-radius:5px;background:var(--card2);color:var(--muted)}
+.q .tx{font-size:16.5px;font-weight:600;line-height:1.5;margin-top:6px}
+.wh{display:inline-block;margin:8px 6px 0 0;font-size:12px;color:var(--muted);background:var(--card2);border-radius:8px;padding:5px 8px}
+.wh.hint{color:var(--gold);background:rgba(212,169,60,.1);letter-spacing:2px}
+.ans{display:flex;gap:8px;margin-top:12px}
+.ans .field{flex:1}
+.ans .btn{width:auto;padding:0 18px;flex:none}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{border:1.5px solid var(--line);background:#081D18;color:var(--text);border-radius:12px;padding:13px 14px;font-size:15.5px;text-align:left;cursor:pointer;min-height:48px}
+.opt:disabled{opacity:.35}
+.opt.picked{border-color:var(--z);opacity:.45}
+.oxr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.oxr button{font-size:40px;font-weight:800;padding:12px 0;border-radius:14px;border:1.5px solid var(--line);background:#081D18;color:var(--text);cursor:pointer}
+.oxr button:disabled{opacity:.3}
+.ordsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:36px;padding:8px;border-radius:12px;border:1.5px dashed var(--line)}
+.ordsel span{font-size:13.5px;font-weight:600;padding:5px 9px;border-radius:8px;background:var(--card2)}
+.ordsel em{font-style:normal;color:var(--muted);font-size:13px;align-self:center}
+.msg{font-size:13.5px;margin-top:8px}
+.msg.bad{color:var(--bad)}
+.q.solved{border-color:rgba(87,199,155,.6);background:color-mix(in srgb,var(--good) 8%,var(--card))}
+.got{margin-top:10px;font-weight:800;color:var(--good);font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q.ev{border-color:rgba(212,169,60,.45)}
+.q.ev .no{color:var(--gold)}
+.q.side{border-style:dashed}
+.piece{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border-radius:12px;background:rgba(212,169,60,.08);border:1px solid rgba(212,169,60,.3)}
+.piece .k{font-size:13px;color:var(--gold);font-weight:600}
+.piece .v{font-size:30px;font-weight:800;letter-spacing:1px}
+.ansv{font-size:12px;color:var(--gold);margin-top:6px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.ov{position:fixed;inset:0;background:rgba(4,16,13,.88);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--line);padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+.sheet h3{font-size:21px}
+.sheet.sur{border-color:#F59E0B;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+.timer{font-size:28px;font-weight:800;color:#FBBF24;font-variant-numeric:tabular-nums}
+.slots{display:flex;justify-content:center;gap:10px;margin:16px 0}
+.slots div{width:56px;height:66px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:800;background:#081D18}
+.slots div.f{border-color:var(--z)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:14px 0;font-size:24px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);min-height:56px;cursor:pointer}
+.keys button:disabled{opacity:.25}
+.keys.k4{grid-template-columns:repeat(4,1fr)}
+.dials{display:flex;justify-content:center;gap:10px;margin:16px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial button{width:58px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;cursor:pointer}
+.dial .v{width:58px;height:70px;border-radius:12px;display:grid;place-items:center;font-size:36px;font-weight:800;background:#081D18;border:2px solid var(--brass);color:var(--brass)}
+.cluerow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.cluerow span{font-size:13px;background:var(--card2);border-radius:8px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px}
+.cluerow .sw{width:16px;height:16px}
+.full{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;padding:24px;overflow:auto}
+.win{background:var(--bg)}
+.alarm{background:#7A3410;animation:flash .5s 3}
+@keyframes flash{50%{background:#B4561C}}
+.full .big{font-size:40px;font-weight:800}
+.full .sub{margin-top:10px;font-size:16px;line-height:1.6}
+.full .btn{margin-top:14px}
+.full .inner{width:100%;max-width:420px}
+.plus{display:inline-block;margin-top:10px;font-size:22px;font-weight:800;color:var(--gold)}
+.cert{border-radius:6px;padding:26px 20px;background:var(--text);color:var(--ink);border:2px solid var(--brass);outline:6px solid var(--text);outline-offset:-12px;text-align:center;margin-top:14px}
+.cert .muted{color:#5E6B66}
+.cert .emb{width:72px;height:72px;display:block;margin:0 auto}
+.cert .who{font-size:24px;font-weight:800;margin-top:8px}
+.cert .code{font-size:30px;font-weight:800;letter-spacing:4px;color:var(--ink);margin-top:6px}
+.help li{margin:6px 0;line-height:1.55;font-size:14px}
+.admin .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:var(--ink);padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:60;max-width:90%;text-align:center}
+.narrow{max-width:520px;margin-left:auto;margin-right:auto}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:800;background:var(--gold);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
+.scorebig{font-size:52px;font-weight:800;color:var(--gold);line-height:1.1}
+.brk{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin-top:12px;font-size:14.5px}
+.brk b{text-align:right;font-variant-numeric:tabular-nums}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.dex div{font-size:13px;padding:9px 10px;border-radius:10px;background:var(--card2);color:var(--muted);border:1px solid var(--line);line-height:1.35}
+.dex div.on{color:var(--text);border-color:var(--good);background:rgba(52,211,153,.1)}
+.dex div.on::before{content:"✓ ";color:var(--good);font-weight:800}
+.mg{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) var(--pad) 24px}
+.mg .inner{max-width:560px;margin:0 auto}
+.mem{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.mem button{min-height:74px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;font-weight:600;padding:8px;cursor:pointer;line-height:1.35}
+.mem button.back{background:var(--card);color:transparent}
+.mem button.back::after{content:"?";color:#A8DCC5;font-size:26px;font-weight:800}
+.mem button.hit{border-color:var(--good);background:rgba(52,211,153,.14)}
+.tbar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:14px}
+.tbar i{display:block;height:100%;background:var(--gold)}
+.vote label{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);margin-top:8px;cursor:pointer;font-size:15px}
+.vote input{width:20px;height:20px;accent-color:var(--z)}
+/* 협동 미션 */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.row2 .btn{padding:13px 8px;font-size:15.5px}
+details.offline{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.offline summary{font-size:13.5px;color:var(--muted);cursor:pointer;font-weight:600}
+.mg.room{background:var(--bg)}
+.mghead{display:flex;align-items:center;gap:10px}
+.mghead .small{margin-left:auto}
+.rt{font-size:24px;line-height:1.3;margin-top:10px;letter-spacing:-.3px}
+.lead{color:var(--muted);font-size:14.5px;line-height:1.6;margin:8px 0 0}
+.stack{display:grid;gap:8px;margin:18px 0 12px}
+.qrbox{width:min(76vw,300px);margin:18px auto 0;padding:10px;background:var(--text);border-radius:6px;border:2px solid var(--brass)}
+.qrbox svg{display:block;width:100%;height:auto}
+.qrfallback{color:var(--ink);font-size:12px;word-break:break-all}
+.roomcode{text-align:center;margin:12px 0 0;color:var(--muted);font-size:14px}
+.roomcode b{color:var(--text);font-size:24px;letter-spacing:6px;margin-left:6px;font-variant-numeric:tabular-nums}
+.seats{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seats.compact{margin:12px 0}
+.seat{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1.5px dashed var(--line);color:var(--muted);font-size:14.5px;font-weight:600}
+.seat .sn{font-size:18px}
+.seat.on{border-style:solid;border-color:var(--good);color:var(--text)}
+.seat.away{border-style:solid;border-color:var(--line);color:var(--muted)}
+.seat.me{border-color:var(--brass)}
+.clueset{display:grid;gap:10px;margin-top:16px}
+.cluecard{margin:0;background:var(--text);color:var(--ink);border-radius:4px;padding:14px 16px 16px;border-left:6px solid var(--brass)}
+.cluecard figcaption{font-size:12.5px;font-weight:600;color:#6B5320}
+.cluecard p{margin:6px 0 0;font-size:17px;font-weight:600;line-height:1.6}
+.btn.light{background:var(--text);color:var(--ink)}
+.scan{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+.scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+.scanframe{position:absolute;left:50%;top:38%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--brass);border-radius:8px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.scanbar{background:var(--bg);padding:14px var(--pad) calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.scanbar p{margin:0;font-size:14.5px;text-align:center}
+.scanbar .ans{margin-top:0}
+#scode{text-transform:uppercase;letter-spacing:4px}
+/* 존 탈출·협동 성공: 대신 방패 문이 양쪽으로 열림 (이 게임의 한 가지 큰 연출) */
+.shieldopen{position:relative;width:132px;height:150px;margin:0 auto 18px;perspective:600px}
+.shieldopen::before{content:"";position:absolute;inset:14px 22px;background:var(--brass);clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);filter:blur(0);opacity:0;animation:glow .6s .55s forwards}
+.shieldopen i{position:absolute;top:0;bottom:0;width:50%;background:var(--card2);border:3px solid var(--brass)}
+.shieldopen i:first-child{left:0;clip-path:polygon(0 0,100% 0,100% 100%,0 58%);border-right:0;transform-origin:left center;animation:doorL .8s .25s cubic-bezier(.6,.05,.3,1) forwards}
+.shieldopen i:last-child{right:0;clip-path:polygon(0 0,100% 0,100% 58%,0 100%);border-left:0;transform-origin:right center;animation:doorR .8s .25s cubic-bezier(.6,.05,.3,1) forwards}
+@keyframes doorL{to{transform:rotateY(-72deg)}}
+@keyframes doorR{to{transform:rotateY(72deg)}}
+@keyframes glow{to{opacity:1}}
+@media (min-width:760px){
+  :root{--pad:28px}
+  #app{max-width:1000px}
+  .top .ttl{font-size:18px}
+  .zl{grid-template-columns:1fr 1fr}
+  .mapinner{width:100%}
+  .mapinner.big{width:170%}
+  .qs{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-top:14px}
+  .qs .q{margin-top:0}
+  .zhead h2{font-size:32px}
+  .ov{align-items:center}
+  .sheet{border-radius:22px;max-width:520px;padding-bottom:22px}
+  .hero{padding-top:90px}
+  .door-row{max-width:560px;margin:0 auto}
+  .mem{grid-template-columns:repeat(4,1fr)}
+  .mg .inner{max-width:760px}
+  .fab{right:28px;bottom:28px}
+}
+/* ===== 물방울 재질 + 부드러운 움직임 =====
+   - 버튼·카드: 위쪽 반사광(물방울 하이라이트) + 안쪽 테두리 빛 + 물결 그림자. 그림·그라데이션이라 싼 폰에서도 가벼움.
+   - 유리(뒤가 비치는 흐림)는 상단 막대·아래 창·코드 입력 버튼 3곳에만 (폰 부담 때문에).
+   - 누르면 말랑하게 눌렸다가 스프링처럼 튀어 돌아옴. 누른 자리에 물방울이 퍼짐(JS liquid 부분).
+   참고: kevinbism/liquid-glass-effect, VII-Cae/hyalite--liquid-glass, nikdelvin/liquid-glass (MIT) — vendor/LICENSES.txt */
+:root{
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --spring:linear(0, 0.053, 0.18, 0.341, 0.508, 0.662, 0.793, 0.896, 0.971, 1.022, 1.052, 1.066, 1.068, 1.063, 1.053, 1.042, 1.031, 1.02, 1.012, 1.006, 1.001, 0.998, 0.996, 0.995, 0.995, 0.996, 0.997, 0.997, 1);
+  --rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 -10px 18px -12px rgba(0,0,0,.45);
+  --lift:0 10px 26px -14px rgba(0,0,0,.7);
+}
+html{background:var(--bg)}
+body{background:transparent}
+/* 바탕: 물속처럼 은은한 빛 번짐 + 아주 옅은 물결 무늬 (한 번만 그려짐) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(70% 45% at 85% -5%, rgba(156,207,185,.13), transparent 70%),
+    radial-gradient(60% 40% at -10% 105%, rgba(212,169,60,.08), transparent 70%),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .016' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 1  0 0 0 0 .9  0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  opacity:1;background-size:auto,auto,320px 320px}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(11,38,32,.9)}
+body::before{z-index:-2}
+
+/* 물방울 버튼 */
+.fab{isolation:isolate;-webkit-user-select:none;user-select:none;transition:transform .6s var(--spring),box-shadow .3s ease}
+.btn,.seg button,.opt,.zc,.chip,.gp,.oxr button{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;
+  transition:transform .6s var(--spring),box-shadow .3s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease}
+.btn{overflow:hidden;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(0,0,0,.08)),var(--z);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 22px -10px rgba(0,0,0,.65)}
+.btn::before{content:"";position:absolute;z-index:-1;left:9%;right:9%;top:3px;height:46%;border-radius:999px;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 72%)}
+.btn::after{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:-30%;height:60%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent);filter:blur(2px)}
+.btn.gold{background:linear-gradient(180deg,rgba(255,250,220,.45),rgba(255,255,255,0) 52%,rgba(90,60,0,.12)),var(--gold)}
+.btn.light{background:linear-gradient(180deg,#fff,rgba(255,255,255,0) 60%),var(--text)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.14);box-shadow:var(--rim),var(--lift)}
+.btn.ghost::before{background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.14),transparent 72%)}
+.btn.ghost::after{display:none}
+.btn:disabled{box-shadow:none;filter:saturate(.5)}
+
+/* 눌림: 말랑하게 → 스프링 복귀 */
+.btn:active:not(:disabled),.fab:active,.seg button:active,.opt:active:not(:disabled),.oxr button:active,.gp:active,button.chip:active{transform:scale(.94);transition-duration:.12s;transition-timing-function:ease-out}
+.zc:active{transform:scale(.97);transition-duration:.12s;transition-timing-function:ease-out}
+
+/* 카드·문제·존: 물 위에 뜬 유리판 느낌 (흐림 없이 빛만) */
+.card,.q,.zc{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 38%),var(--card);border-color:rgba(255,255,255,.09);box-shadow:var(--rim),var(--lift)}
+.zc.done{border-color:rgba(111,211,160,.45)}
+.zc .dot{position:relative}
+.zc .dot::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(55% 34% at 36% 16%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,rgba(255,255,255,.12),transparent 45%,rgba(0,0,0,.2))}
+.chip{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),var(--card2);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.chip.score{background:linear-gradient(180deg,rgba(255,240,200,.2),rgba(212,169,60,.08));box-shadow:inset 0 1px 0 rgba(255,240,200,.35)}
+.seg button,.opt,.oxr button{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),#081D18;border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--z);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 8px 18px -10px rgba(0,0,0,.7)}
+input.field{background:#081D18;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);transition:border-color .2s,box-shadow .3s}
+input.field:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 4px rgba(156,207,185,.18)}
+.bar{box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.bar i{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),var(--brass);transition:width .9s var(--spring)}
+
+/* 유리 3곳: 상단 막대 · 아래 창 · 코드 입력 버튼 */
+.top{background:rgba(11,38,32,.62);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),0 10px 24px -18px rgba(0,0,0,.8)}
+.ov{background:rgba(4,16,13,.6);animation:ovIn .25s ease-out}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 90px),rgba(16,54,45,.8);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -20px 50px -20px rgba(0,0,0,.6);animation:sheetIn .6s var(--spring)}
+.fab{background:linear-gradient(180deg,rgba(255,248,220,.55),rgba(255,255,255,0) 50%,rgba(80,50,0,.15)),rgba(212,169,60,.86);
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -4px 10px rgba(90,55,0,.3),inset 0 0 0 1px rgba(255,255,255,.2),0 14px 30px -10px rgba(0,0,0,.7);animation:dropIn .7s var(--spring)}
+.fab::before{content:"";position:absolute;z-index:-1;left:14%;top:4px;width:36%;height:38%;border-radius:999px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top{background:rgba(11,38,32,.97)}.sheet{background:var(--card)}.fab{background-color:var(--gold)}}
+@keyframes ovIn{from{opacity:0}}
+@keyframes sheetIn{from{transform:translateY(46px) scale(.98);opacity:0}}
+@keyframes dropIn{from{transform:translateY(16px) scale(.6);opacity:0}}
+
+/* 누른 자리에 퍼지는 물방울 */
+.drip{position:absolute;z-index:0;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.75),rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 70%);mix-blend-mode:soft-light}
+.ghost .drip,.opt .drip,.zc .drip,.seg button:not(.on) .drip,.chip .drip,.gp .drip{mix-blend-mode:normal;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.28),rgba(156,207,185,.12) 45%,rgba(255,255,255,0) 70%)}
+.zc,.opt,.seg button,.gp,.chip,.oxr button{overflow:hidden}
+
+/* 단서를 얻으면 물방울이 톡 떨어지듯 */
+.clue.fresh{animation:clueDrop .7s var(--spring)}
+.clue.on .d{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+@keyframes clueDrop{0%{transform:translateY(-10px) scale(.7);opacity:0}60%{opacity:1}}
+.q.fresh{animation:solvedGlow 1.1s ease-out}
+@keyframes solvedGlow{0%{box-shadow:var(--rim),0 0 0 0 rgba(111,211,160,.5)}100%{box-shadow:var(--rim),0 0 0 14px rgba(111,211,160,0)}}
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bigic{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;color:var(--brass);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),rgba(212,169,60,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(212,169,60,.35)}
+.bigic .ic{width:44px;height:44px;margin:0;stroke-width:1.8}
+.donemark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--good);color:var(--ink);vertical-align:4px;margin-left:4px}
+.donemark .ic{margin:0;stroke-width:3;width:18px;height:18px}
+/* 아래 창: 글자가 비쳐 읽기 어렵지 않게 거의 불투명, 창이 열리면 코드 입력 버튼은 숨김 */
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 90px),rgba(16,54,45,.97)}
+.sheet .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),#123E33}
+body:has(#ov) .fab,body:has(.full) .fab,body:has(.mg) .fab{opacity:0;pointer-events:none;transform:scale(.8)}
+.fab{transition:transform .6s var(--spring),opacity .2s ease,box-shadow .3s ease}
+.btn.ghost::before{display:none}
+.gview{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.gview .ghint{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(8,29,24,.78)}
+.pv{position:fixed;inset:0;z-index:80;background:#050F0C;display:flex;flex-direction:column;animation:pvin .2s ease}
+.pv.out{opacity:0;transition:opacity .2s ease}
+@keyframes pvin{from{opacity:0}}
+.pvstage{flex:1;overflow:hidden;touch-action:none;display:grid;place-items:center;padding:8px}
+.pvstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-select:none}
+.pvbar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0B2620;border-top:1px solid var(--line)}
+.pvt{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvx{flex:none;width:auto;padding:10px 18px}
+.pvload{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted);background:rgba(16,54,45,.9)}
+body:has(.pv) .fab{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+<symbol id="i-vote" viewBox="0 0 24 24"><path d="M4 13.5h16V20H4zM8 13.5V4.5h8v9"/><path d="m10 9 1.6 1.6L14.5 7.5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 14h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M6 20.5V4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M3.5 20.5h17"/><path d="M14.5 12h.01"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/></symbol>
+</svg>
+<div id="app"></div>
+<script src="seal.js"></script>
+<script src="questions.js"></script>
+<script src="content.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script>
+"use strict";
+{
+const G = window.GAME;
+const SC = Object.assign({ zoneClear:100, allClear:100, surprise:30, hidden:10, hiddenSet:50, talk:20, vote:5, miniMax:10, coop:20 }, G.scoring || {});
+const KEY = "dsescape-v3";
+const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧"];
+const COLORS = { red:["빨강","#EF4444"], orange:["주황","#F97316"], yellow:["노랑","#FACC15"], green:["초록","#22C55E"], blue:["파랑","#3B82F6"], purple:["보라","#A855F7"] };
+const LOCKS = {
+  word:   { name:"낱말 자물쇠", mark:"가", how:"단서 글자를 ①번째 자리부터 순서대로 눌러 낱말을 완성하세요." },
+  arrow:  { name:"방향 자물쇠", mark:"↗", alphabet:["↑","→","↓","←"], how:"단서 방향을 ①번째 자리부터 순서대로 누르세요." },
+  color:  { name:"색깔 자물쇠", mark:"●", alphabet:Object.keys(COLORS), how:"책갈피 색을 ①번째 자리부터 순서대로 누르세요." },
+  symbol: { name:"기호 자물쇠", mark:"★", alphabet:["★","●","▲","■","◆","♥"], how:"문에 새길 기호를 ①번째 자리부터 순서대로 누르세요." },
+  dial:   { name:"숫자 다이얼 자물쇠", mark:"7", alphabet:"0123456789".split(""), how:"다이얼을 돌려 ①번째 자리부터 숫자를 맞추고 ‘열기’를 누르세요." },
+};
+const TYPE_LABEL = { text:"주관식", number:"숫자", choice:"객관식", ox:"OX", order:"순서 맞추기" };
+const $app = document.getElementById("app");
+let S = load();
+let MAPSVG = null, view = { name:"home" }, adminTaps = [], showAnswers = false, flushing = false, flushTimer = null, flushAt = 0;
+const ORD = {};       // 순서 문제: 지금까지 누른 것
+const SEEN = {};      // 존마다 화면에 보여 준 단서 수 (새 단서만 물방울 연출)
+const H = {};         // 문제 입력 처리기 (key → handler)
+
+/* ---------- 도구 ---------- */
+function blank(){ return { zones:{}, pts:{}, outbox:[] }; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s){ s.pts = s.pts || {}; s.outbox = s.outbox || []; s.zones = s.zones || {}; return s; } }catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function ic(n){ return `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function hash(str){ let h1=0xdeadbeef^0, h2=0x41c6ce57^0; for(let i=0;i<str.length;i++){const c=str.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
+function rng(seed){ let a = seed % 4294967296; return () => { a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function norm(s){ return String(s||"").normalize("NFC").toLowerCase().replace(/[\s.,·・'"“”‘’!?~()\[\]{}\-_/:;&]/g,""); }
+function numOnly(s){ return String(s||"").replace(/[^0-9.]/g,""); }
+function chosung(s){ const C="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return [...String(s)].map(ch => { const c = ch.charCodeAt(0); return c>=0xAC00 && c<=0xD7A3 ? C[Math.floor((c-0xAC00)/588)] : ch; }).join(""); }
+function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
+function fmtSec(s){ s=Math.max(0,Math.round(s)); const m=Math.floor(s/60); return m ? `${m}분 ${s%60}초` : `${s}초`; }
+function mmss(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function zoneById(id){ return G.zones.find(z => z.id === id); }
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function tok(type, t, big){
+  if(type === "color"){ const c = COLORS[t] || ["?","#666"]; return `<span class="sw" style="background:${c[1]}${big?";width:30px;height:30px":""}"></span><span class="cn">${c[0]}</span>`; }
+  if(type === "arrow") return `<span class="ar">${esc(t)}</span>`;
+  return esc(t);
+}
+function busy(){ return !!document.querySelector("#ov,.full,.mg,.scan"); }
+
+/* ---------- 점수 ---------- */
+function total(){ return Object.values(S.pts||{}).reduce((a,b)=>a+b,0); }
+function addPts(key, pts, rec, urgent){
+  if(S.pts[key] !== undefined) return false;
+  S.pts[key] = pts; save();
+  queue(Object.assign({ pts, total: total() }, rec), urgent);
+  const c = document.getElementById("scorechip"); if(c) c.innerHTML = `${ic("star")}${total()}점`;
+  return true;
+}
+function sumBy(prefix){ return Object.entries(S.pts).filter(([k]) => k.startsWith(prefix)).reduce((a,[,v]) => a+v, 0); }
+function countBy(prefix){ return Object.keys(S.pts).filter(k => k.startsWith(prefix)).length; }
+
+/* ---------- 학생별 존 설정 (학번으로 정해짐) ---------- */
+function lockType(z){ const t = z.lock && z.lock.type; return LOCKS[t] ? t : "dial"; }
+function zoneSetup(z){
+  const seed = `${S.player.sid}|${z.id}|${G.salt}`;
+  const r = rng(hash(seed));
+  const picked = shuffle(z.pool.map((_,i)=>i), r).slice(0, z.pick);
+  const items = picked.map(i => ({ kind:"q", i }));
+  if (z.event) items.push({ kind:"ev" });
+  const n = items.length;
+  let type = lockType(z), code;
+  if(type === "word"){
+    const ws = ((z.lock && z.lock.words) || []).filter(w => [...w].length === n);
+    if(ws.length) code = [...ws[hash(seed+"|w") % ws.length]]; else type = "dial";
+  }
+  if(type !== "word"){ const A = LOCKS[type].alphabet; code = [...Array(n)].map(() => A[Math.floor(r()*A.length)]); }
+  const pos = shuffle([...Array(n).keys()], r);
+  const piece = z.event ? hash(seed+"|piece") % z.event.size : 0;
+  const sur = shuffle((z.surprise||[]).map((_,i)=>i), rng(hash(seed+"|sur"))).slice(0, G.surpriseCount ?? 2);
+  return { items, code, pos, piece, n, type, sur };
+}
+function zstate(id){
+  if(!S.zones[id]) S.zones[id] = { solved:[], cool:{}, wrong:{}, dis:{}, found:[], sur:{ fired:0, active:null, due:null, res:{} } };
+  const st = S.zones[id]; if(!st.sur) st.sur = { fired:0, active:null, due:null, res:{} };
+  return st;
+}
+function zoneDone(id){ return !!(S.zones[id] && S.zones[id].clearedAt); }
+function clearedCount(){ return G.zones.filter(z => zoneDone(z.id)).length; }
+function route(){ return (G.routes && G.routes[S.player.group]) || G.zones.map(z=>z.id); }
+function nextZone(){ return route().find(id => !zoneDone(id)); }
+function zoneOpen(id){ if(G.orderMode !== "fixed") return true; return zoneDone(id) || id === nextZone(); }
+
+/* ---------- 기록 → 구글 시트 (모아서 보냄) ---------- */
+function verifyCode(extra){ return hash(`${S.player.sid}|${extra}|${G.salt}|v`).toString(16).slice(-4).toUpperCase(); }
+function queue(rec, urgent){
+  S.seq = (S.seq || 0) + 1;
+  S.outbox.push(Object.assign({ rid:`${S.player.sid}|${S.player.startedAt}|${S.seq}`, sid:S.player.sid, name:S.player.name, group:S.player.group, at:new Date().toISOString() }, rec));
+  save(); flushSoon(urgent ? 0 : 40000 + Math.random()*20000);
+}
+function flushSoon(ms){
+  const at = Date.now() + ms;
+  if(flushTimer && flushAt <= at) return;
+  clearTimeout(flushTimer); flushAt = at; flushTimer = setTimeout(() => { flushTimer = null; flush(); }, ms);
+}
+function recUrl(){ return G.serverUrl ? String(G.serverUrl).replace(/\/+$/, "") + "/api/rec" : G.recordUrl; }
+async function flush(){
+  if(!recUrl() || flushing || !S.outbox || !S.outbox.length) return;
+  flushing = true;
+  try{
+    while(S.outbox.length){
+      const batch = S.outbox.slice(0, 25);
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 15000);
+      try{
+        // 새 서버는 응답을 읽어 저장됐는지 확인함 (text/plain 이라 사전 요청 없음). 예전 Apps Script 는 응답을 못 읽음(no-cors).
+        if(G.serverUrl){
+          const r = await fetch(recUrl(), { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(batch), signal:ctl.signal, keepalive:true });
+          if(!r.ok) throw new Error("rec " + r.status);
+        } else await fetch(recUrl(), { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(batch), signal:ctl.signal, keepalive:true });
+      } finally { clearTimeout(t); }
+      S.outbox.splice(0, batch.length); save();
+    }
+  }catch(e){ flushSoon(30000); }
+  flushing = false;
+  const p = document.getElementById("pending"); if(p) p.textContent = pendingText();
+}
+function pendingText(){ if(!recUrl()) return ""; const n = (S.outbox||[]).length; return n > 3 ? `기록 전송 대기 ${n}건 · 연결되면 자동으로 보내요` : ""; }
+setInterval(() => { if((S.outbox||[]).length && !flushTimer) flushSoon(5000); }, 60000);
+addEventListener("online", () => { flushSoon(1000); setTimeout(() => fetchContent(), 1500); });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ tick(); } else if(S.outbox && S.outbox.length) flush(); });
+
+/* ---------- 지도 ---------- */
+async function loadMap(){
+  if(MAPSVG !== null) return MAPSVG;
+  try{ const r = await fetch("map.svg"); MAPSVG = r.ok ? await r.text() : ""; }catch(e){ MAPSVG = ""; }
+  return MAPSVG;
+}
+function paintMap(root){
+  const svg = root.querySelector("svg"); if(!svg) return;
+  const nz = nextZone();
+  svg.querySelectorAll("rect[data-zone]").forEach(el => {
+    const z = zoneById(el.dataset.zone); if(!z) return;
+    el.classList.add("zr");
+    el.style.fill = z.color; el.style.stroke = z.color; el.style.fillOpacity = ".26";
+    el.classList.toggle("done", zoneDone(z.id));
+    el.classList.toggle("next", z.id === nz);
+    el.classList.toggle("lockz", !zoneOpen(z.id));
+    el.addEventListener("click", () => openZone(z.id));
+  });
+  const NS = "http://www.w3.org/2000/svg";
+  svg.querySelectorAll("rect[data-zone]").forEach(el => {
+    const id = el.dataset.zone; const done = zoneDone(id), open = zoneOpen(id);
+    if(!done && open) return;
+    const x = +el.getAttribute("x") + +el.getAttribute("width") - 700, y = +el.getAttribute("y") + 650;
+    const g = document.createElementNS(NS, "g"); g.setAttribute("pointer-events","none");
+    g.innerHTML = done
+      ? `<circle cx="${x}" cy="${y}" r="560" fill="#16A34A" stroke="#fff" stroke-width="120"/><path d="M${x-260} ${y+10} l190 190 l330 -360" fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<circle cx="${x}" cy="${y}" r="560" fill="#475569" stroke="#fff" stroke-width="120"/><rect x="${x-230}" y="${y-40}" width="460" height="330" rx="60" fill="#fff"/><path d="M${x-150} ${y-40} v-120 a150 150 0 0 1 300 0 v120" fill="none" stroke="#fff" stroke-width="90"/>`;
+    svg.appendChild(g);
+  });
+}
+
+/* ---------- 공통 문제 입력 ---------- */
+function checkQ(q, val){ return SEAL.ansOk(q, val); }  // 공개 주소의 정답은 가려져 있어서 seal.js 로 비교
+function qInputs(q, key, dis, seed){
+  const r = rng(hash(seed));
+  dis = dis || [];
+  let b = "";
+  if(q.type === "choice") b = `<div class="opts">${shuffle(q.options, r).map(o => `<button class="opt" data-key="${key}" data-opt data-v="${esc(o)}" ${dis.includes(o)?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
+  else if(q.type === "ox") b = `<div class="oxr">${["O","X"].map(o => `<button data-key="${key}" data-opt data-v="${o}" ${dis.includes(o)?"disabled":""}>${o}</button>`).join("")}</div>`;
+  else if(q.type === "order"){
+    const picks = ORD[key] || [];
+    b = `<div class="ordsel">${picks.length ? picks.map((p,i) => `<span>${i+1}. ${esc(p)}</span>`).join("") : `<em>아래에서 순서대로 누르세요</em>`}</div>
+      <div class="opts">${shuffle(q.items, r).map(o => `<button class="opt ${picks.includes(o)?"picked":""}" data-key="${key}" data-ord data-v="${esc(o)}" ${picks.includes(o)?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+      <div style="margin-top:8px"><button class="btn ghost small" data-key="${key}" data-ordreset>처음부터 다시</button></div>`;
+  }
+  else b = `<div class="ans"><input class="field" data-key="${key}" data-in ${q.type==="number"?'inputmode="numeric"':""} placeholder="${q.type==="number"?"숫자로 입력":"정답 입력"}" autocomplete="off"><button class="btn" data-key="${key}" data-check>확인</button></div>`;
+  return b + `<div class="msg" data-msg="${key}"></div>`;
+}
+function qHead(q){
+  const cho = q.cho || (q.answer && q.answer[0] && !SEAL.sealed(q.answer[0]) ? chosung(q.answer[0]) : "");
+  const hint = q.chosung && cho ? `<div class="wh hint">초성 힌트 ${esc(cho)}</div>` : "";
+  const ans = showAnswers ? `<div class="ansv">정답: ${G.sealed ? "공개 주소에서는 가려져 있어요 (PC의 print.html 정답표 보기)" : esc(q.type === "order" ? q.items.join(" → ") : (q.answer||[]).join(" / "))}</div>` : "";
+  return { where: (q.where ? `<div class="wh">${ic("pin")}${esc(q.where)}</div>` : "") + hint, ans };
+}
+function setMsg(key, t){ const m = document.querySelector(`[data-msg="${CSS.escape(key)}"]`); if(m){ m.textContent = t; m.className = "msg bad"; } }
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-key]"); if(!el) return;
+  const key = el.dataset.key, h = H[key]; if(!h) return;
+  if(el.hasAttribute("data-opt")) h.answer(el.dataset.v, el);
+  else if(el.hasAttribute("data-check")){ const inp = document.querySelector(`[data-in][data-key="${CSS.escape(key)}"]`); h.answer(inp ? inp.value : "", null); }
+  else if(el.hasAttribute("data-ordreset")){ ORD[key] = []; h.redraw(); }
+  else if(el.hasAttribute("data-ord")){
+    if(h.cooling && h.cooling()) return;
+    ORD[key] = (ORD[key] || []).concat([el.dataset.v]);
+    if(ORD[key].length < h.q.items.length) return h.redraw();
+    const ok = SEAL.orderOk(h.q, ORD[key]); ORD[key] = [];
+    h.orderDone(ok);
+  }
+});
+document.addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  const el = e.target.closest && e.target.closest("[data-in]"); if(!el) return;
+  e.preventDefault(); const h = H[el.dataset.key]; if(h) h.answer(el.value, null);
+});
+
+/* ---------- 화면 ---------- */
+function render(){
+  document.documentElement.style.setProperty("--z", "#9CCFB9");
+  for(const k in H) delete H[k];
+  if(!S.player){ setFab(false); return renderLogin(); }
+  setFab(view.name !== "final");
+  if(view.name === "zone") return renderZone(view.id);
+  if(view.name === "final") return renderFinal();
+  if(view.name === "score") return renderScore();
+  return renderHome();
+}
+function setFab(on){
+  let f = document.getElementById("fab");
+  if(!on){ if(f) f.remove(); return; }
+  if(!f){ f = document.createElement("button"); f.id = "fab"; f.className = "fab"; f.innerHTML = `${ic("search")}코드 입력`; f.onclick = openCodeInput; document.body.appendChild(f); }
+}
+
+function activeSur(){
+  for(const z of G.zones){ const st = S.zones[z.id]; if(st && st.sur && st.sur.active) return { z, st }; }
+  return null;
+}
+function surBar(){
+  const a = activeSur(); if(!a) return "";
+  return `<button class="surbar" data-act="sur">${ic("bolt")}돌발 미션 진행 중 · ${esc(a.z.name)}<b data-countdown>${mmss(a.st.sur.active.deadline - Date.now())}</b></button>`;
+}
+function topBar(){
+  const n = clearedCount(), t = G.zones.length;
+  return `<div class="top"><div class="row">
+      <img src="img/emblem-ivory.png" alt="" width="26" height="26" style="flex:none;opacity:.9">
+      <div class="ttl" data-act="title">${esc(G.title)}</div>
+      <button class="chip score" id="scorechip" data-act="score">${ic("star")}${total()}점</button>
+      <span class="chip">${esc(S.player.group)}조</span>
+    </div>
+    <div class="row" style="margin-top:6px"><span class="small muted" style="flex:1">${esc(S.player.sid)} ${esc(S.player.name)}</span><span class="small" style="font-weight:600">탈출 ${n} / ${t}</span></div>
+    <div class="bar"><i style="width:${n/t*100}%"></i></div>
+    <div id="surslot">${surBar()}</div>
+    <div class="pending" id="pending">${pendingText()}</div>
+  </div>`;
+}
+
+function renderLogin(){
+  let group = "";
+  $app.innerHTML = `
+    <div class="hero">
+      <img class="emb" src="img/logo-seal.png" alt="대전대신고등학교 교표" width="112" height="112">
+      <div class="kicker">${esc(G.subtitle)}</div>
+      <h1 data-act="title">${esc(G.title)}</h1>
+      <p>5개 존의 자물쇠를 열고, 친구와 협동 미션을 풀어 보세요.<br>포스터를 많이 볼수록 점수가 올라가요.</p>
+    </div>
+    <div class="card narrow">
+      <label class="lab" for="sid">학번 (5자리)</label>
+      <input class="field" id="sid" inputmode="numeric" maxlength="5" placeholder="예) 10101" autocomplete="off">
+      <label class="lab" for="nm">이름</label>
+      <input class="field" id="nm" maxlength="10" placeholder="예) 홍길동" autocomplete="off">
+      <label class="lab">조</label>
+      <div class="seg" id="seg"><button data-g="A">A조</button><button data-g="B">B조</button></div>
+      <div style="height:18px"></div>
+      <button class="btn" id="go">입장하기</button>
+      <p class="small muted" style="line-height:1.6;margin:12px 2px 0">· 한 번 입장하면 학번은 바꿀 수 없어요. 정확히 입력해 주세요.<br>· 진행 상황과 점수는 이 기기에 저장돼요. 창을 닫았다 열어도 이어서 할 수 있어요.<br>· 게임 화면을 켜 둬야 돌발 미션 알림을 받을 수 있어요.</p>
+    </div>`;
+  $app.querySelectorAll("#seg button").forEach(b => b.onclick = () => { group = b.dataset.g; $app.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); });
+  $app.querySelector("#go").onclick = () => {
+    const sid = $app.querySelector("#sid").value.trim(), name = $app.querySelector("#nm").value.trim();
+    if(!/^[1-3]\d{4}$/.test(sid)) return toast("학번 5자리를 확인해 주세요 (예: 10101)");
+    if(name.length < 2) return toast("이름을 입력해 주세요");
+    if(!group) return toast("A조 / B조를 골라 주세요");
+    sheet(`<h3>이대로 시작할까요?</h3>
+      <p style="font-size:18px;margin:14px 0 4px"><b>${esc(sid)} ${esc(name)}</b> · ${group}조</p>
+      <p class="small muted">시작하면 학번과 조를 바꿀 수 없어요.</p>
+      <div style="display:grid;gap:8px;margin-top:16px"><button class="btn" id="ok">네, 시작할게요</button><button class="btn ghost" data-close>다시 쓸게요</button></div>`,
+      el => el.querySelector("#ok").onclick = () => { S = Object.assign(blank(), { player:{ sid, name, group, startedAt:Date.now() } }); save(); closeSheet(); view = { name:"home" }; render(); pendingJoin(); });
+  };
+}
+
+async function renderHome(){
+  const nz = nextZone();
+  const fixed = G.orderMode === "fixed";
+  const ids = route().concat(G.zones.map(z=>z.id).filter(id => !route().includes(id)));
+  const cards = ids.map(id => {
+    const z = zoneById(id); if(!z) return "";
+    const done = zoneDone(id), open = zoneOpen(id);
+    const su = zoneSetup(z), st = S.zones[id];
+    const pips = [...Array(su.n)].map((_,i) => `<i class="${st && st.solved[i] ? "on":""}"></i>`).join("");
+    const ev = z.event ? `<span class="tag ev">${z.event.size === 2 ? "짝 미션" : `${z.event.size}인 파티`}</span>` : "";
+    const hid = (z.posters||[]).length ? `<span class="tag">${ic("search")}${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
+    const status = done ? `<span class="tag ok">탈출 완료</span>` : !open ? `<span class="tag">앞 존을 먼저</span>` : (id === nz ? `<span class="tag next">${fixed ? "지금 갈 곳" : "추천 다음 존"}</span>` : "");
+    return `<button class="zc ${done?"done":""} ${open?"":"locked"}" data-zone="${id}">
+      <div class="dot" style="background:${z.color}">${done ? "✓" : esc(LOCKS[su.type].mark)}</div>
+      <div class="meta"><div class="nm">${esc(z.name)}</div><div class="pl">${esc(z.place)}</div>
+      <div class="st"><span class="pips">${pips}</span>${status}<span class="tag">${LOCKS[su.type].name}</span>${ev}${hid}</div></div>
+    </button>`;
+  }).join("");
+  const all = clearedCount() === G.zones.length;
+  $app.innerHTML = topBar() + `
+    ${all ? `<div class="card" style="border-color:var(--gold)"><b>모든 존 탈출 완료!</b><p class="small muted" style="margin:6px 0 12px">아직 끝이 아니에요. 숨은 코드와 발표 코드를 더 모으면 점수가 올라가요.</p><button class="btn gold" data-act="final">탈출 인증서 보기</button></div>` : ""}
+    <div class="card mapcard">
+      <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
+      <div class="mapwrap" id="mapwrap"><div class="mapinner" id="mapinner"></div></div>
+      <div class="legend">${G.zones.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
+      <p class="small muted" style="margin:8px 14px 0">색칠된 교실을 누르면 그 존이 열려요.</p>
+    </div>
+    <div class="zl">${cards}</div>
+    <details class="card help"><summary style="font-weight:600">게임 방법 · 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
+      <li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>
+      <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
+      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 ‘코드 입력’에 넣으면 <b>+${SC.hidden}점</b>, 한 존을 다 모으면 <b>+${SC.hiddenSet}점</b></li>
+      <li>${ic("mic")}부스에서 발표를 끝까지 들으면 <b>발표 코드</b>를 알려 줘요. <b>+${SC.talk}점</b></li>
+      <li>${ic("vote")}존을 탈출하면 가장 인상 깊은 포스터에 투표해요. <b>+${SC.vote}점</b></li>
+      <li>${ic("game")}존마다 미니게임이 있어요. 처음 한 번 최대 <b>+${SC.miniMax}점</b></li>
+      <li>빨리 끝낸다고 점수가 더 나오지 않아요. 많이 보고 많이 들을수록 높아져요!</li>
+    </ol></details>`;
+  $app.querySelectorAll(".zc").forEach(b => b.onclick = () => openZone(b.dataset.zone));
+  const inner = $app.querySelector("#mapinner");
+  inner.innerHTML = await loadMap();
+  paintMap(inner);
+  const wrap = $app.querySelector("#mapwrap");
+  if(wrap) wrap.scrollLeft = (inner.scrollWidth - wrap.clientWidth) * 0.5;
+}
+
+function openZone(id){
+  if(!zoneOpen(id)){ return toast("앞 존을 먼저 탈출해야 열려요"); }
+  view = { name:"zone", id }; render(); scrollTo(0,0);
+}
+
+function renderZone(id){
+  const z = zoneById(id), su = zoneSetup(z), st = zstate(id);
+  if(!st.enteredAt){ st.enteredAt = Date.now(); freezeZone(id); save(); }
+  document.documentElement.style.setProperty("--z", z.color);
+  const allSolved = su.items.every((_,k) => st.solved[k]);
+  const fresh = SEEN[id] !== undefined && st.found.length > SEEN[id]; SEEN[id] = st.found.length;
+  const found = st.found.map((k, j) => `<div class="clue on${fresh && j === st.found.length - 1 ? " fresh" : ""}"><div class="p">${CIRC[su.pos[k]]}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
+  while(found.length < su.n) found.push(`<div class="clue"><div class="p">단서</div><div class="d" style="color:var(--line)">?</div></div>`);
+  const posters = z.posters || [], booths = z.booths || [];
+  const hidN = posters.filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length;
+  const talkN = booths.filter(p => S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined).length;
+  const miniPts = S.pts["mini:"+id];
+  const voted = S.pts["vote:"+id] !== undefined;
+  $app.innerHTML = `
+    <div class="zhead">
+      <div style="display:flex;align-items:center;gap:8px"><button class="back" data-act="home">← 지도로</button><button class="chip score" id="scorechip" data-act="score" style="margin-left:auto">${ic("star")}${total()}점</button></div>
+      <div id="surslot">${surBar()}</div>
+      <h2>${esc(z.name)} ${zoneDone(id) ? `<span class="donemark">${ic("check")}</span>` : ""}</h2>
+      <div class="pl">${esc(z.place)}</div>
+      <div class="story">${esc(z.story)}</div>
+      <div class="pillrow"><span class="lockname">${ic("lock")}${LOCKS[su.type].name}</span>${posters.length ? `<span class="lockname">${ic("search")}숨은 코드 ${hidN}/${posters.length}</span>` : ""}${booths.length ? `<span class="lockname">${ic("mic")}발표 ${talkN}/${booths.length}</span>` : ""}</div>
+    </div>
+    ${guideCard(z)}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>모은 단서</b><span class="small muted">${st.found.length} / ${su.n}</span></div>
+      <div class="clues" style="grid-template-columns:repeat(${su.n},minmax(0,1fr))">${found.join("")}</div>
+      <p class="small muted" style="margin:10px 0 0">탈출문은 <b>①→${CIRC[su.n-1]} 자리 순서</b>로 맞춰야 열려요.</p>
+    </div>
+    <div class="qs">${su.items.map((it,k) => qCard(z, su, st, it, k)).join("")}
+      ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임 · ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
+        <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점!`}</div>
+        <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
+      ${posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 · ${hidN}/${posters.length}</div>
+        <div class="tx">이 존 포스터 구석에 숨은 코드 스티커를 찾아 ‘코드 입력’에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점!</div>
+        <div style="margin-top:12px"><button class="btn ghost" data-act="score">내 도감 보기</button></div></div>` : ""}
+      ${zoneDone(id) && posters.length && !voted ? `<div class="q side"><div class="no">${ic("vote")}인기 포스터 투표</div><div class="tx">가장 인상 깊었던 포스터에 한 표! +${SC.vote}점</div><div style="margin-top:12px"><button class="btn ghost" data-act="vote">투표하기</button></div></div>` : ""}
+    </div>
+    <div style="height:16px"></div>
+    <div class="door-row">
+    ${zoneDone(id) ? `<button class="btn ghost" data-act="home">탈출 완료 · 지도로 돌아가기</button>` :
+      `<button class="btn" data-act="door" ${allSolved ? "" : "disabled"}>${ic("door")}탈출문 열기 ${allSolved ? "" : `(단서 ${st.found.length}/${su.n})`}</button>`}
+    ${showAnswers && !zoneDone(id) ? `<div class="card admin"><b>선생님 메뉴</b><div class="row"><button class="btn ghost small" data-act="forceclear">이 존 클리어 처리</button></div></div>` : ""}
+    </div>`;
+  su.items.forEach((it,k) => registerZoneQ(z, su, st, it, k));
+}
+
+function qCard(z, su, st, it, k){
+  const solved = !!st.solved[k], key = `z|${z.id}|${k}`;
+  const got = solved ? `<div class="got">${ic("unlock")}단서 획득: ${CIRC[su.pos[k]]}번째 자리 = ${tok(su.type, su.code[su.pos[k]])}</div>` : "";
+  if(it.kind === "ev"){
+    const e = z.event, live = online(), room = st.room && Date.now() - st.room.at < 14*60000 ? st.room.code : null;
+    const ans = showAnswers ? `<div class="ansv">정답: ${esc(e.pieces.join(""))}</div>` : "";
+    const manual = `<div class="piece"><div><div class="k">내 조각</div><div class="k" style="color:var(--text)">${CIRC[su.piece]} / ${e.size}</div></div><div class="v">${esc(e.pieces[su.piece])}</div></div>
+      <div class="row2"><button class="btn ghost" data-act="coopswap">QR 교환 모드</button></div>
+      <div class="ans"><input class="field" data-key="${key}" data-in placeholder="조각을 모두 이어 붙인 답" autocomplete="off"><button class="btn" data-key="${key}" data-check>확인</button></div><div class="msg" data-msg="${key}"></div>`;
+    return `<div class="q ev ${solved?"solved":""}" id="q${k}">
+      <div class="no">팀 미션 · ${e.size}명이 함께</div>
+      <div class="tx">${esc(e.title)}</div>
+      <div class="small" style="line-height:1.6;margin-top:6px;color:var(--muted)">${live ? `한 명이 <b>내 QR 보여 주기</b>로 방을 열고, 친구가 <b>친구 QR 찍기</b>로 들어와요. 방 안에서는 사람마다 다른 단서가 보여서 말로 맞춰야 풀려요.` : esc(e.text)}</div>
+      ${solved ? got + (S.pts["coop:"+z.id] !== undefined ? `<div class="small muted" style="margin-top:6px">협동 성공 +${SC.coop}점</div>` : "") :
+        live ? `${room ? `<button class="btn gold" data-act="coopback" data-room="${room}" style="margin-top:12px">들어가 있던 방 ${room}으로 돌아가기</button>` : ""}
+          <div class="row2"><button class="btn" data-act="coophost">내 QR 보여 주기</button><button class="btn ghost" data-act="coopscan">친구 QR 찍기</button></div>
+          <details class="offline"><summary>인터넷이 안 될 때</summary>${manual}</details>`
+        : manual}
+      ${ans}</div>`;
+  }
+  const q = z.pool[it.i], hd = qHead(q);
+  return `<div class="q ${solved?"solved":""}" id="q${k}">
+    <div class="no">문제 ${k+1} <span class="ty">${TYPE_LABEL[q.type] || "문제"}</span></div>
+    <div class="tx">${esc(q.q)}</div>${hd.where}
+    ${solved ? got : qInputs(q, key, st.dis[k], `${S.player.sid}|${z.id}|${it.i}|opt`)}${hd.ans}</div>`;
+}
+
+function registerZoneQ(z, su, st, it, k){
+  const key = `z|${z.id}|${k}`;
+  const q = it.kind === "q" ? z.pool[it.i] : null;
+  const card = () => document.getElementById("q"+k);
+  const shake = () => { const c = card(); if(c){ c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } };
+  const cooling = () => { const now = Date.now(); if(st.cool[k] && st.cool[k] > now){ setMsg(key, `${Math.ceil((st.cool[k]-now)/1000)}초 뒤에 다시 시도할 수 있어요`); return true; } return false; };
+  const redraw = () => { renderZone(z.id); const c = card(); if(c) c.scrollIntoView({ block:"center" }); };
+  const solve = () => {
+    st.solved[k] = true; if(!st.found.includes(k)) st.found.push(k); st.wrong[k] = 0;
+    const n = st.solved.filter(Boolean).length;
+    if((G.surpriseAt||[1,3]).includes(n) && st.sur.fired < su.sur.length && !st.sur.due && !st.sur.active) st.sur.due = Date.now() + 4000 + Math.random()*11000;
+    save(); buzz(40); redraw();
+    if(su.items.every((_,kk) => st.solved[kk])) setTimeout(() => toast("단서를 모두 모았어요! 탈출문을 열어 보세요"), 300);
+  };
+  H[key] = {
+    q, cooling, redraw,
+    answer(val, btn){
+      if(cooling()) return;
+      const ok = it.kind === "ev" ? norm(val) === norm(z.event.pieces.join("")) : checkQ(q, val);
+      if(ok) return solve();
+      const now = Date.now(); st.wrong[k] = (st.wrong[k]||0) + 1;
+      const pick = q && (q.type === "choice" || q.type === "ox");
+      if(pick){ st.dis[k] = (st.dis[k]||[]).concat([val]); st.cool[k] = now + (q.type === "ox" ? 15000 : 5000); }
+      else if(st.wrong[k] % 3 === 0) st.cool[k] = now + 15000;
+      save(); shake();
+      if(pick){ if(btn) btn.disabled = true; setMsg(key, q.type === "ox" ? "땡! 포스터를 다시 보고 오세요. (15초 대기)" : "앗, 아니에요! 포스터를 다시 보세요. (5초 대기)"); }
+      else setMsg(key, st.cool[k] > now ? "3번 틀렸어요. 15초 동안 포스터를 다시 찾아보세요" : "정답이 아니에요. 포스터를 다시 확인해 보세요!");
+    },
+    orderDone(ok){
+      if(ok) return solve();
+      st.wrong[k] = (st.wrong[k]||0) + 1; st.cool[k] = Date.now() + 5000; save();
+      redraw(); shake(); setMsg(key, "순서가 달라요! 포스터를 다시 보고 처음부터 눌러 보세요. (5초 대기)");
+    },
+  };
+}
+
+/* ---------- 탈출문 ---------- */
+function openDoor(id){
+  const z = zoneById(id), su = zoneSetup(z), st = zstate(id), L = LOCKS[su.type];
+  const clueRow = `<div class="cluerow">${st.found.map(k => `<span>${CIRC[su.pos[k]]}번째 = <b>${tok(su.type, su.code[su.pos[k]])}</b></span>`).join("")}</div>`;
+  const head = `<h3>${ic("door")}${esc(z.name)} · ${L.name}</h3><p class="small muted" style="margin:6px 0 0;line-height:1.5">${L.how}</p>${clueRow}`;
+  const check = (val, el, reset) => {
+    if(val.join("|") === su.code.join("|")){ closeSheet(); doEscape(id); return; }
+    const s = el.querySelector(".slots,.dials"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake");
+    toast("문이 꿈쩍도 안 해요. 자리 순서를 확인해 보세요!");
+    setTimeout(reset, 450);
+  };
+  if(su.type === "dial"){
+    const v = Array(su.n).fill(0);
+    sheet(`${head}<div class="dials">${v.map((_,i) => `<div class="dial"><button data-up="${i}" aria-label="${i+1}번째 올리기">▲</button><div class="v" id="dv${i}">0</div><button data-dn="${i}" aria-label="${i+1}번째 내리기">▼</button><div class="small muted">${CIRC[i]}</div></div>`).join("")}</div>
+      <button class="btn" id="dopen">열기</button><button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el => {
+      const draw = () => v.forEach((x,i) => el.querySelector("#dv"+i).textContent = x);
+      el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { v[+b.dataset.up] = (v[+b.dataset.up]+1)%10; draw(); });
+      el.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { v[+b.dataset.dn] = (v[+b.dataset.dn]+9)%10; draw(); });
+      el.querySelector("#dopen").onclick = () => check(v.map(String), el, () => {});
+    });
+    return;
+  }
+  let keys;
+  if(su.type === "word"){
+    const pool = [..."가나다라마바사아자차카타파하숲빛물흙돌꽃"].filter(c => !su.code.includes(c));
+    const r = rng(hash(`${S.player.sid}|${id}|tiles`));
+    keys = shuffle(su.code.concat(shuffle(pool, r).slice(0, 2)), r).map((t,i) => ({ t, id:i }));
+  } else keys = L.alphabet.map((t,i) => ({ t, id:i }));
+  const once = su.type === "word";
+  let typed = [];
+  sheet(`${head}<div class="slots"></div>
+    <div class="keys ${su.type === "arrow" ? "k4" : ""}">${keys.map(k => `<button data-kk="${k.id}" aria-label="${su.type==="color" ? COLORS[k.t][0] : esc(k.t)}">${tok(su.type, k.t, true)}</button>`).join("")}</div>
+    <div class="keys" style="grid-template-columns:1fr 1fr;margin-top:8px"><button data-kc="c" style="font-size:16px">지우기</button><button data-kc="b" style="font-size:16px">⌫ 한 칸</button></div>
+    <button class="btn ghost" data-close style="margin-top:12px">닫기</button>`, el => {
+    const draw = () => {
+      el.querySelector(".slots").innerHTML = [...Array(su.n)].map((_,i) => `<div class="${typed[i] ? "f" : ""}">${typed[i] ? tok(su.type, typed[i].t) : ""}</div>`).join("");
+      if(once) el.querySelectorAll("[data-kk]").forEach(b => b.disabled = typed.some(x => x.id === +b.dataset.kk));
+    };
+    draw();
+    el.querySelectorAll("[data-kk]").forEach(b => b.onclick = () => {
+      if(typed.length >= su.n) return;
+      typed.push(keys[+b.dataset.kk]); draw();
+      if(typed.length === su.n) check(typed.map(x => x.t), el, () => { typed = []; draw(); });
+    });
+    el.querySelectorAll("[data-kc]").forEach(b => b.onclick = () => { if(b.dataset.kc === "c") typed = []; else typed.pop(); draw(); });
+  });
+}
+
+function doEscape(id, manual){
+  const z = zoneById(id), st = zstate(id);
+  if(!st.clearedAt){
+    st.clearedAt = Date.now(); st.sec = Math.round((st.clearedAt - (st.enteredAt||st.clearedAt))/1000); save();
+    addPts("zone:"+id, SC.zoneClear, { type:"zone", zone:z.id, zoneName:z.name, item:"", sec:st.sec, code:verifyCode(z.id), manual:!!manual }, true);
+    if(clearedCount() === G.zones.length && !S.allAt){
+      S.allAt = Date.now(); save();
+      addPts("all", SC.allClear, { type:"ALL", zone:"ALL", zoneName:"최종 탈출", item:"", sec:Math.round((S.allAt - S.player.startedAt)/1000), code:verifyCode("ALL") }, true);
+    }
+  }
+  const all = clearedCount() === G.zones.length;
+  const canVote = (z.posters||[]).length && S.pts["vote:"+id] === undefined;
+  document.documentElement.style.setProperty("--z", z.color);
+  const d = document.createElement("div"); d.className = "full win";
+  d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">탈출 성공</div>
+    <div class="plus">+${SC.zoneClear}점${all ? ` · 올클리어 +${SC.allClear}점` : ""}</div>
+    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>모든 존을 탈출했어요!</b>" : `남은 존 ${G.zones.length - clearedCount()}개`}</div>
+    ${canVote ? `<button class="btn gold" id="wv">${ic("vote")}인기 포스터 투표하고 +${SC.vote}점</button>` : ""}
+    <button class="btn light" id="wn">${all ? "탈출 인증서 보기" : "지도로 돌아가기"}</button></div>`;
+  document.body.appendChild(d);
+  buzz([60,40,120]);
+  const after = () => { view = { name: all ? "final" : "home" }; render(); scrollTo(0,0); };
+  d.querySelector("#wn").onclick = () => { d.remove(); after(); };
+  const wv = d.querySelector("#wv"); if(wv) wv.onclick = () => { d.remove(); openVote(id, after); };
+}
+
+/* ---------- 협동 미션 (QR 방 · QR 교환 모드) ---------- */
+const SERVER = String(G.serverUrl || "").replace(/\/+$/, "");
+function myPid(){ return ("p" + hash(`${S.player.sid}|${G.salt}|pid`).toString(36)).slice(0, 14).padEnd(8, "0"); }
+function online(){ return !!SERVER && navigator.onLine !== false; }
+
+/* ---------- 관리자 화면에서 올린 포스터 (안내 + 퀴즈) ----------
+   서버에서 받아 이 기기에 저장해 두고, 학생이 존에 처음 들어가는 순간 그 존 내용을 고정합니다.
+   (들어간 뒤에 문제가 바뀌면 이미 모은 단서가 어긋나기 때문) */
+const GC = window.GAME_CONTENT;
+const BASE = G.zones.map(z => Object.assign({}, z));
+let CONTENT = (() => { try{ return JSON.parse(localStorage.getItem(GC.cacheKey)) || null; }catch(e){ return null; } })();
+function applyContent(){
+  const zs = GC.apply(BASE, CONTENT, S.frozen);
+  zs.forEach((z, i) => { G.zones[i] = z; });
+}
+function freezeZone(id){
+  S.frozen = S.frozen || {};
+  if(!S.frozen[id]) S.frozen[id] = ((CONTENT && CONTENT.zones) || {})[id] || [];
+}
+async function fetchContent(){
+  if(!online()) return;
+  try{
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(`${SERVER}/api/content`, { signal: ctl.signal, cache: "no-cache" }); clearTimeout(t);
+    if(!r.ok) return;
+    const c = await r.json();
+    if(CONTENT && CONTENT.version === c.version) return;
+    CONTENT = c; try{ localStorage.setItem(GC.cacheKey, JSON.stringify(c)); }catch(e){}
+    applyContent();
+    if(S.player && !busy() && (view.name === "home" || view.name === "score" || (view.name === "zone" && !(S.zones[view.id] && S.zones[view.id].enteredAt)))) render();
+  }catch(e){}
+}
+function thumbUrl(id, big){ return `${SERVER}/api/poster/${id}/${big ? "view" : "thumb"}`; }
+function guideCard(z){
+  const g = z.guide || [];
+  if(!g.length) return "";
+  return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 존의 포스터</b><span class="small muted">${g.length}개, 눌러서 크게 보기</span></div>
+    <div class="gl">${g.map((p, i) => `<button class="gp" data-act="guide" data-i="${i}">
+      ${SERVER ? `<img src="${esc(thumbUrl(p.id))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<span class="gt">${esc(p.title)}</span>${p.team ? `<span class="gm">${esc(p.team)}</span>` : ""}</button>`).join("")}</div>
+    <p class="small muted" style="margin:10px 0 0">문제의 답은 포스터 실물에 있어요. 존을 돌며 직접 찾아보세요.</p></div>`;
+}
+function openGuide(z, i){
+  const p = (z.guide || [])[i]; if(!p) return;
+  sheet(`${SERVER ? `<button class="gview" data-zoom aria-label="${esc(p.title)} 포스터 크게 보기"><img class="gimg" src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" onerror="this.closest('.gview').remove()"><span class="ghint">${ic("search")}크게 보기</span></button>` : ""}
+    <h3 style="margin-top:14px">${esc(p.title)}</h3>${p.team ? `<div class="small muted">${esc(p.team)}</div>` : ""}
+    ${p.summary ? `<p style="line-height:1.65;margin:12px 0 0">${esc(p.summary)}</p>` : ""}
+    ${p.points.length ? `<ul class="gpts">${p.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <button class="btn ghost" data-close style="margin-top:16px;width:100%">닫기</button>`, ov => {
+      const im = ov.querySelector(".gimg"); if(!im) return;
+      // 큰 사진을 미리 받아 두었다가 다 받으면 바꿔 끼움 (LTE에서 처음엔 작은 사진이 바로 보임)
+      const big = new Image(); big.onload = () => { im.src = big.src; }; big.src = thumbUrl(p.id, true);
+      ov.querySelector("[data-zoom]").addEventListener("click", () => posterViewer(p));
+    });
+}
+// 포스터 전체 화면: 두 손가락으로 확대, 끌어서 이동, 두 번 눌러 확대/원래대로
+function posterViewer(p){
+  const v = document.createElement("div"); v.className = "pv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", `${p.title} 포스터`);
+  v.innerHTML = `<div class="pvstage"><img src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" draggable="false"></div>
+    <div class="pvbar"><span class="pvt">${esc(p.title)}</span><button class="btn ghost pvx" aria-label="닫기">닫기</button></div>
+    <div class="pvload">큰 사진 받는 중</div>`;
+  document.body.appendChild(v);
+  const st = v.querySelector(".pvstage"), im = st.querySelector("img"), ld = v.querySelector(".pvload");
+  const big = new Image(); big.onload = () => { im.src = big.src; ld.remove(); }; big.onerror = () => ld.remove(); big.src = thumbUrl(p.id, true);
+  let k = 1, x = 0, y = 0; const pts = new Map(); let pinch = null, last = 0;
+  const clamp = () => { k = Math.min(5, Math.max(1, k)); const r = st.getBoundingClientRect(), mx = Math.max(0, (im.offsetWidth*k - r.width)/2), my = Math.max(0, (im.offsetHeight*k - r.height)/2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); };
+  const draw = (anim) => { clamp(); im.style.transition = anim ? "transform .35s var(--spring)" : "none"; im.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+  const zoomAt = (cx, cy, nk) => { const r = st.getBoundingClientRect(), ox = cx - r.left - r.width/2, oy = cy - r.top - r.height/2; x = ox - (ox - x) * nk / k; y = oy - (oy - y) * nk / k; k = nk; };
+  st.addEventListener("pointerdown", e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2){ const [a,b] = [...pts.values()]; pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), k }; }
+    else if(pts.size === 1){ const now = Date.now(); if(now - last < 300){ if(k > 1.2){ k = 1; x = y = 0; } else zoomAt(e.clientX, e.clientY, 2.5); draw(true); last = 0; } else last = now; } });
+  st.addEventListener("pointermove", e => { const o = pts.get(e.pointerId); if(!o) return; const n = {x:e.clientX, y:e.clientY}; pts.set(e.pointerId, n);
+    if(pts.size === 2 && pinch){ const [a,b] = [...pts.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y); zoomAt((a.x+b.x)/2, (a.y+b.y)/2, Math.min(5, Math.max(1, pinch.k * d / pinch.d))); draw(); }
+    else if(pts.size === 1 && k > 1){ x += n.x - o.x; y += n.y - o.y; draw(); } });
+  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; };
+  st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  st.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, k * (e.deltaY < 0 ? 1.15 : 1/1.15)); draw(); }, { passive: false });
+  const close = () => { document.removeEventListener("keydown", key); v.classList.add("out"); setTimeout(() => v.remove(), 200); };
+  const key = e => { if(e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  v.querySelector(".pvx").addEventListener("click", close);
+  v.querySelector(".pvx").focus();
+}
+const enc = s => btoa(unescape(encodeURIComponent([...String(s)].reverse().join("")))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+const dec = s => { try{ return [...decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/"))))].reverse().join(""); }catch(e){ return null; } };
+function appBase(){ return location.origin + location.pathname; }
+// QR 하나에 두 가지를 담음: 방 코드(서버용)와 내 조각(서버 없이 교환용)
+function teamLink(z, room){
+  const su = zoneSetup(z);
+  const parts = [`z=${z.id}`, `p=${su.piece}`, `v=${enc(z.event.pieces[su.piece])}`];
+  if(room) parts.unshift(`r=${room}`);
+  return `${appBase()}#team&${parts.join("&")}`;
+}
+function parseTeam(text){
+  const i = String(text || "").indexOf("#team&"); if(i < 0) return null;
+  const o = {}; text.slice(i + 6).split("&").forEach(kv => { const [k, v] = kv.split("="); if(k) o[k] = v || ""; });
+  const z = zoneById(o.z); if(!z || !z.event) return null;
+  const val = dec(o.v), idx = +o.p;
+  return { z, room: /^[2-9A-HJ-NP-Z]{4}$/.test(o.r || "") ? o.r : null, piece: Number.isInteger(idx) && val != null && z.event.pieces[idx] === val ? idx : null };
+}
+function qrSvg(text, dark){
+  if(typeof qrcode !== "function") return `<div class="qrfallback">${esc(text)}</div>`;
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = "";
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" role="img" aria-label="QR 코드" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${n + 6}" height="${n + 6}" fill="#F3EEDF"/><path d="${d}" fill="${dark || "#0B2620"}"/></svg>`;
+}
+function evIndex(z){ return zoneSetup(z).items.findIndex(it => it.kind === "ev"); }
+function coopSolve(z, how, proof, team){
+  const st = zstate(z.id), su = zoneSetup(z), k = evIndex(z);
+  if(k < 0 || st.solved[k]) return false;
+  st.solved[k] = true; if(!st.found.includes(k)) st.found.push(k); st.room = null; save();
+  addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true);
+  buzz([60,40,120]);
+  if(su.items.every((_,kk) => st.solved[kk])) setTimeout(() => toast("단서를 모두 모았어요! 탈출문을 열어 보세요"), 400);
+  return true;
+}
+
+/* QR 방: 서버의 협동 방에 잠깐 들어갔다가 결과만 들고 나옴 */
+let ROOM = null;
+function openRoom(z, code){
+  if(ROOM) ROOM.close(true);
+  const d = document.createElement("div"); d.className = "mg room"; d.id = "roomv"; document.body.appendChild(d); setFab(false);
+  const R = ROOM = { z, code, ws:null, state:null, tries:0, closed:false, msg:"", wrongAt:0, timer:null };
+  const st = zstate(z.id);
+  const head = sub => `<div class="mghead"><button class="back" data-rx="close">닫기</button><span class="small muted">${esc(z.name)} · 협동 미션</span></div>${sub}`;
+  const draw = () => {
+    const s = R.state;
+    if(R.error){
+      d.innerHTML = `<div class="inner">${head(`<h2 class="rt">방에 들어가지 못했어요</h2><p class="lead">${esc(R.error)}</p>
+        <div class="stack"><button class="btn" data-rx="retry">다시 시도</button><button class="btn ghost" data-rx="swap">QR 교환 모드로 하기</button></div>
+        <p class="small muted">QR 교환 모드는 인터넷이 없어도 돼요. 서로의 QR을 찍어 조각을 모으면 풀려요.</p>`)}</div>`;
+      return;
+    }
+    if(!s){ d.innerHTML = `<div class="inner">${head(`<h2 class="rt">방에 연결하는 중…</h2><p class="lead">${R.tries > 1 ? `다시 연결하는 중 (${R.tries}번째)` : "잠시만 기다려 주세요."}</p>`)}</div>`; return; }
+    const seats = [...Array(s.max)].map((_, i) => { const m = s.members[i];
+      return `<li class="seat ${m ? (m.online ? "on" : "away") : ""} ${m && m.me ? "me" : ""}"><span class="sn">${CIRC[i]}</span><span>${m ? esc(m.name) + (m.me ? " (나)" : "") : "빈 자리"}</span></li>`; }).join("");
+    if(s.phase === "lobby"){
+      const link = teamLink(z, s.code), n = s.members.length;
+      d.innerHTML = `<div class="inner">${head(`
+        <h2 class="rt">친구에게 이 QR을 보여 주세요</h2>
+        <p class="lead">친구가 게임 화면의 <b>친구 QR 찍기</b>로 찍으면 같은 방에 들어와요. ${s.max}명이 모이면 바로 시작해요.</p>
+        <div class="qrbox">${qrSvg(link)}</div>
+        <p class="roomcode">방 코드 <b>${esc(s.code)}</b></p>
+        <ul class="seats">${seats}</ul>
+        ${s.max > s.min ? `<button class="btn" data-rx="start" ${n >= s.min ? "" : "disabled"}>${n >= s.min ? `${n}명으로 시작하기` : `${s.min}명 이상 모이면 시작할 수 있어요`}</button>` : ""}
+        <p class="small muted" style="margin-top:12px">${esc(R.msg)}</p>`)}</div>`;
+      return;
+    }
+    if(s.phase === "play"){
+      const wait = Math.max(0, s.wrongUntil - Date.now());
+      d.innerHTML = `<div class="inner">${head(`
+        <h2 class="rt">${esc(s.ask)}</h2>
+        <p class="lead">내 화면의 단서는 나만 볼 수 있어요. 소리 내어 읽어 주고, 친구 단서를 들으며 맞춰 보세요.</p>
+        <div class="clueset">${s.clues.map((c, i) => `<figure class="cluecard"><figcaption>내 단서 ${s.clues.length > 1 ? CIRC[i] : ""}</figcaption><p>${esc(c).replace(/\n/g, "<br>")}</p></figure>`).join("")}</div>
+        <ul class="seats compact">${seats}</ul>
+        <div class="ans"><input class="field" id="rin" ${s.input === "number" ? 'inputmode="numeric"' : ""} placeholder="${s.input === "number" ? "숫자로 입력" : "정답 입력"}" autocomplete="off" ${wait ? "disabled" : ""}><button class="btn" data-rx="ans" ${wait ? "disabled" : ""}>확인</button></div>
+        <p class="msg ${R.msgBad || wait ? "bad" : ""}" id="rmsg">${esc(R.msg)}${wait ? ` ${Math.ceil(wait / 1000)}초 뒤에 다시 넣을 수 있어요.` : ""}</p>
+        <p class="small muted">팀원 누구든 답을 넣으면 모두에게 똑같이 반영돼요.</p>`)}</div>`;
+      const inp = d.querySelector("#rin"); if(inp) inp.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); send(); } };
+      if(wait){ clearTimeout(R.timer); R.timer = setTimeout(draw, Math.min(wait, 1000)); }
+      return;
+    }
+  };
+  const send = () => { const inp = d.querySelector("#rin"); const v = inp ? inp.value.trim() : ""; if(!v) return; R.ws && R.ws.readyState === 1 ? R.ws.send(JSON.stringify({ t:"answer", v })) : toast("연결을 다시 잡는 중이에요"); };
+  const connect = () => {
+    if(R.closed) return;
+    R.tries++; R.error = null;
+    const q = `zone=${encodeURIComponent(z.id)}&pid=${myPid()}&name=${encodeURIComponent(S.player.name)}`;
+    const url = SERVER.replace(/^http/, "ws") + (R.code ? `/room/${R.code}?${q}` : `/room/new?${q}`);
+    let ws; try{ ws = new WebSocket(url); }catch(e){ return fail("서버 주소를 확인해 주세요"); }
+    R.ws = ws;
+    const guard = setTimeout(() => { if(ws.readyState !== 1){ try{ ws.close(); }catch(e){} } }, 8000);
+    ws.onopen = () => { clearTimeout(guard); R.tries = 0; };
+    ws.onmessage = e => {
+      let m; try{ m = JSON.parse(e.data); }catch(err){ return; }
+      if(m.t === "state"){
+        const was = R.state && R.state.phase;
+        R.state = m; R.code = m.code; st.room = { code:m.code, at:Date.now() }; save();
+        if(was === "lobby" && m.phase === "play") buzz([40,40,40]);
+        R.msg = ""; draw();
+      } else if(m.t === "wrong"){ R.msg = `${m.by} 님이 넣은 “${m.v}”는 아니에요.`; R.msgBad = true; buzz(200); draw(); const s2 = d.querySelector(".clueset"); if(s2){ s2.classList.remove("shake"); void s2.offsetWidth; s2.classList.add("shake"); } }
+      else if(m.t === "toast"){ toast(m.msg); }
+      else if(m.t === "error"){ R.fatal = true; fail(m.msg); }
+      else if(m.t === "win"){
+        R.closed = true; try{ ws.close(); }catch(err){}
+        const fresh = coopSolve(z, "room", m.proof, m.team);
+        d.remove(); ROOM = null; celebrateCoop(z, m.team, fresh);
+      }
+    };
+    ws.onclose = () => {
+      clearTimeout(guard);
+      if(R.closed || R.fatal) return;
+      if(R.tries >= 4){ return fail("서버에 닿지 않아요. 와이파이나 데이터를 확인해 주세요."); }
+      R.state = null; draw(); setTimeout(connect, 600 * R.tries);
+    };
+  };
+  const fail = msg => { R.error = msg; if(R.fatal && /없거나|끝난/.test(msg)){ st.room = null; save(); } draw(); };
+  R.close = quiet => {
+    R.closed = true; clearTimeout(R.timer);
+    if(R.ws && R.ws.readyState === 1 && R.state && R.state.phase === "lobby") try{ R.ws.send(JSON.stringify({ t:"leave" })); }catch(e){}
+    try{ R.ws && R.ws.close(); }catch(e){}
+    d.remove(); ROOM = null; if(!quiet) render();
+  };
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-rx]"); if(!b) return;
+    const a = b.dataset.rx;
+    if(a === "close") R.close();
+    else if(a === "start") R.ws && R.ws.send(JSON.stringify({ t:"start" }));
+    else if(a === "ans") send();
+    else if(a === "retry"){ R.fatal = false; R.tries = 0; if(R.error && /없거나|끝난/.test(R.error)) R.code = null; connect(); draw(); }
+    else if(a === "swap"){ R.close(true); openSwap(z); }
+  });
+  draw(); connect();
+}
+function celebrateCoop(z, team, fresh){
+  const d = document.createElement("div"); d.className = "full win coopwin";
+  d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">협동 성공</div>
+    ${fresh ? `<div class="plus">+${SC.coop}점 · 단서 1개</div>` : ""}
+    <div class="sub">${team && team.length ? esc(team.join(" · ")) + "<br>" : ""}함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.</div>
+    <button class="btn light" id="cw">존으로 돌아가기</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#cw").onclick = () => { d.remove(); view = { name:"zone", id:z.id }; render(); };
+}
+
+/* QR 교환 모드: 서버 없이 서로의 QR을 찍어 조각을 모음 */
+function openSwap(z){
+  const su = zoneSetup(z), st = zstate(z.id), e = z.event;
+  st.pieces = st.pieces || {}; st.pieces[su.piece] = e.pieces[su.piece]; save();
+  if(Object.keys(st.pieces).length >= e.size){ const fresh = coopSolve(z, "swap"); return celebrateCoop(z, null, fresh); }
+  const d = document.createElement("div"); d.className = "mg room"; document.body.appendChild(d); setFab(false);
+  const draw = () => {
+    const have = Object.keys(st.pieces).length;
+    d.innerHTML = `<div class="inner"><div class="mghead"><button class="back" id="sx">닫기</button><span class="small muted">${esc(z.name)} · QR 교환 모드</span></div>
+      <h2 class="rt">서로의 QR을 찍어 조각을 모으세요</h2>
+      <p class="lead">조각 번호가 다른 친구 ${e.size - 1}명과 QR을 주고받으면 ${CIRC.slice(0, e.size).join("")} 조각이 모두 모여 풀려요. 인터넷이 없어도 돼요.</p>
+      <div class="qrbox">${qrSvg(teamLink(z, null))}</div>
+      <p class="roomcode">내 조각 <b>${CIRC[su.piece]}</b></p>
+      <ul class="seats">${e.pieces.map((p, i) => `<li class="seat ${st.pieces[i] != null ? "on" : ""} ${i === su.piece ? "me" : ""}"><span class="sn">${CIRC[i]}</span><span>${st.pieces[i] != null ? esc(p) : "아직 없음"}</span></li>`).join("")}</ul>
+      <button class="btn" id="sscan">친구 QR 찍기 (${have}/${e.size})</button>
+      <p class="small muted" style="margin-top:12px">카메라가 안 되면 존 화면에서 조각을 직접 이어 붙여 입력해도 돼요.</p></div>`;
+    d.querySelector("#sx").onclick = () => { d.remove(); render(); };
+    d.querySelector("#sscan").onclick = () => openScanner(res => {
+      if(!res || res.z.id !== z.id) return toast(res ? `${res.z.name} QR이에요. 같은 존 친구 QR을 찍어 주세요` : "방탈출 팀 QR이 아니에요");
+      if(res.piece == null) return toast("조각이 없는 QR이에요");
+      if(st.pieces[res.piece] != null){ toast(`${CIRC[res.piece]} 조각은 이미 있어요`); return draw(); }
+      st.pieces[res.piece] = e.pieces[res.piece]; save(); buzz(40);
+      if(Object.keys(st.pieces).length >= e.size){ const fresh = coopSolve(z, "swap"); d.remove(); celebrateCoop(z, null, fresh); }
+      else draw();
+    });
+  };
+  draw();
+}
+
+/* QR 스캐너 (카메라) — jsQR 은 처음 쓸 때만 불러옴 */
+function loadScript(src){ return new Promise((res, rej) => { if(document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function openScanner(onResult){
+  const d = document.createElement("div"); d.className = "scan";
+  d.innerHTML = `<video playsinline muted></video><div class="scanframe" aria-hidden="true"></div>
+    <div class="scanbar"><p id="scanmsg">친구 화면의 QR을 네모 안에 맞춰 주세요</p>
+    <div class="ans"><input class="field" id="scode" maxlength="4" placeholder="방 코드 4자리" autocomplete="off" autocapitalize="characters"><button class="btn" id="scgo">들어가기</button></div>
+    <button class="btn ghost" id="scx">닫기</button></div>`;
+  document.body.appendChild(d);
+  let stream = null, alive = true, last = "";
+  const stop = () => { alive = false; if(stream) stream.getTracks().forEach(t => t.stop()); d.remove(); };
+  d.querySelector("#scx").onclick = stop;
+  d.querySelector("#scgo").onclick = () => { const c = d.querySelector("#scode").value.trim().toUpperCase(); if(!/^[2-9A-HJ-NP-Z]{4}$/.test(c)) return toast("방 코드 4자리를 확인해 주세요"); stop(); onResult({ room:c, z:null, piece:null, typed:true }); };
+  const msg = t => { const m = d.querySelector("#scanmsg"); if(m) m.textContent = t; };
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nocam");
+    const [s] = await Promise.all([navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }), loadScript("vendor/jsQR.min.js")]);
+    stream = s; if(!alive){ s.getTracks().forEach(t => t.stop()); return; }
+    const v = d.querySelector("video"); v.srcObject = s; await v.play();
+    const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently:true });
+    const loop = () => {
+      if(!alive) return;
+      if(v.videoWidth){
+        const w = 480, h = Math.round(v.videoHeight / v.videoWidth * w); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+        const r = window.jsQR && jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts:"dontInvert" });
+        if(r && r.data && r.data !== last){
+          last = r.data; const t = parseTeam(r.data);
+          if(t){ stop(); buzz(40); return onResult(t); }
+          msg("방탈출 팀 QR이 아니에요. 친구의 게임 화면 QR을 찍어 주세요.");
+        }
+      }
+      setTimeout(loop, 140);
+    };
+    loop();
+  }catch(e){
+    msg(e && e.name === "NotAllowedError" ? "카메라 권한이 꺼져 있어요. 방 코드를 직접 넣어도 돼요." : "이 기기에서는 카메라를 쓸 수 없어요. 방 코드를 직접 넣어 주세요.");
+  }
+}
+// 존 화면의 '친구 QR 찍기'
+function scanToJoin(fromZone){
+  openScanner(res => {
+    if(res.typed){ return openRoom(fromZone, res.room); }
+    if(fromZone && res.z.id !== fromZone.id) toast(`${res.z.name} 팀 QR이라 그 존으로 이동해요`);
+    joinFrom(res);
+  });
+}
+function joinFrom(res){
+  const z = res.z;
+  view = { name:"zone", id:z.id }; render();
+  if(res.room && online()) return openRoom(z, res.room);
+  // 서버가 없거나 오프라인: 받은 조각을 모으고 교환 모드로
+  const st = zstate(z.id); st.pieces = st.pieces || {};
+  if(res.piece != null) st.pieces[res.piece] = z.event.pieces[res.piece];
+  save(); openSwap(z);
+  const su = zoneSetup(z); if(Object.keys(st.pieces).length < z.event.size) toast(`조각을 받았어요. 이제 친구에게 내 QR(${CIRC[su.piece]})을 보여 주세요`);
+}
+// 휴대폰 기본 카메라로 QR을 찍어 이 주소로 들어온 경우
+function handleHash(){
+  if(!location.hash.startsWith("#team&")) return;
+  const res = parseTeam(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if(!res) return;
+  if(!S.player){ try{ sessionStorage.setItem("dsx-join", JSON.stringify({ z:res.z.id, room:res.room, piece:res.piece })); }catch(e){} toast("먼저 입장하면 친구 방으로 바로 들어가요"); return; }
+  joinFrom(res);
+}
+function pendingJoin(){
+  try{ const j = JSON.parse(sessionStorage.getItem("dsx-join") || "null"); sessionStorage.removeItem("dsx-join"); if(j && zoneById(j.z)) joinFrom({ z:zoneById(j.z), room:j.room, piece:j.piece }); }catch(e){}
+}
+addEventListener("hashchange", handleHash);
+
+/* ---------- 투표 ---------- */
+function openVote(id, after){
+  const z = zoneById(id);
+  sheet(`<h3>${ic("vote")}${esc(z.name)} 인기 포스터</h3><p class="small muted" style="margin:6px 0 0">가장 인상 깊었던 포스터를 하나 골라 주세요. 존마다 한 번만 할 수 있어요.</p>
+    <div class="vote">${z.posters.map((p,i) => `<label><input type="radio" name="vt" value="${i}">${esc(p.name)}</label>`).join("")}</div>
+    <button class="btn" id="vok" style="margin-top:14px">투표하기</button><button class="btn ghost" data-close style="margin-top:8px">나중에</button>`, el => {
+    el.querySelector("#vok").onclick = () => {
+      const c = el.querySelector("input[name=vt]:checked"); if(!c) return toast("포스터를 하나 골라 주세요");
+      const p = z.posters[+c.value];
+      addPts("vote:"+id, SC.vote, { type:"vote", zone:z.id, zoneName:z.name, item:p.name });
+      closeSheet(); toast(`투표 완료! +${SC.vote}점`);
+      if(after) after(); else render();
+    };
+  });
+}
+
+/* ---------- 코드 입력 (숨은 코드 · 발표 코드) ---------- */
+function findCode(val){
+  if(!norm(val)) return null;
+  const v = SEAL.codeKey(val);
+  for(const z of G.zones){
+    for(const p of (z.posters||[])) if(SEAL.codeKey(p.code) === v) return { kind:"hid", z, p };
+    for(const p of (z.booths||[])) if(SEAL.codeKey(p.code) === v) return { kind:"talk", z, p };
+  }
+  return null;
+}
+function openCodeInput(){
+  if(busy()) return;
+  sheet(`<h3>${ic("search")}코드 입력</h3><p class="small muted" style="margin:6px 0 0;line-height:1.55">포스터 구석의 <b>숨은 코드</b>나 부스에서 들은 <b>발표 코드</b>를 넣으세요.</p>
+    <div class="ans"><input class="field" id="cin" placeholder="예) 별빛27" autocomplete="off"><button class="btn" id="cok">확인</button></div>
+    <div id="cres" style="margin-top:12px;min-height:24px"></div>
+    <button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el => {
+    const inp = el.querySelector("#cin"), res = el.querySelector("#cres");
+    const go = () => {
+      const now = Date.now();
+      if(S.codeCool && S.codeCool > now){ res.innerHTML = `<span style="color:var(--bad)">${ic("clock")}${Math.ceil((S.codeCool-now)/1000)}초 뒤에 다시 넣을 수 있어요</span>`; return; }
+      const f = findCode(inp.value);
+      if(!f){
+        S.codeWrong = (S.codeWrong||0) + 1; if(S.codeWrong >= 5){ S.codeWrong = 0; S.codeCool = now + 30000; } save();
+        res.innerHTML = `<span style="color:var(--bad)">없는 코드예요. 글자를 다시 확인해 보세요.</span>`; el.querySelector(".sheet").classList.remove("shake"); void el.offsetWidth; el.querySelector(".sheet").classList.add("shake"); return;
+      }
+      S.codeWrong = 0;
+      const key = f.kind + ":" + SEAL.codeKey(f.p.code);
+      if(S.pts[key] !== undefined){ res.innerHTML = `<span class="muted">이미 찾은 코드예요 · ${esc(f.p.name)}</span>`; inp.value = ""; return; }
+      let msg;
+      if(f.kind === "hid"){
+        addPts(key, SC.hidden, { type:"hidden", zone:f.z.id, zoneName:f.z.name, item:f.p.name });
+        msg = `${ic("search")}숨은 코드 발견! <b>${esc(f.p.name)}</b> <span style="color:var(--gold)">+${SC.hidden}점</span>`;
+        const allF = f.z.posters.every(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined);
+        if(allF && addPts("set:"+f.z.id, SC.hiddenSet, { type:"hiddenSet", zone:f.z.id, zoneName:f.z.name, item:"숨은 코드 모두 찾음" }, true))
+          msg += `<br>${ic("spark")}${esc(f.z.name)} 숨은 코드를 모두 찾았어요! <span style="color:var(--gold)">보너스 +${SC.hiddenSet}점</span>`;
+      } else {
+        addPts(key, SC.talk, { type:"talk", zone:f.z.id, zoneName:f.z.name, item:f.p.name });
+        msg = `${ic("mic")}발표 코드 확인! <b>${esc(f.p.name)}</b> <span style="color:var(--gold)">+${SC.talk}점</span>`;
+      }
+      buzz(50); inp.value = ""; res.innerHTML = `<div style="line-height:1.6;color:var(--good);font-weight:600">${msg}</div>`;
+    };
+    el.querySelector("#cok").onclick = go;
+    inp.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); go(); } };
+    setTimeout(() => inp.focus(), 50);
+  }, () => { if(view.name !== "login") render(); });
+}
+
+/* ---------- 돌발 미션 ---------- */
+function tick(){
+  if(!S.player) return;
+  const now = Date.now();
+  let changed = false;
+  for(const z of G.zones){
+    const st = S.zones[z.id]; if(!st || !st.sur) continue;
+    const a = st.sur.active;
+    if(a && a.deadline <= now){
+      st.sur.res[a.n] = "miss"; st.sur.active = null; changed = true; save();
+      const o = document.getElementById("ov"); if(o && o.dataset.sur) closeSheet();
+      toast(`${z.name} 돌발 미션 시간이 끝났어요`);
+    }
+  }
+  if(!activeSur() && !busy()){
+    for(const z of G.zones){
+      const st = S.zones[z.id]; if(!st || !st.sur || !st.sur.due || st.sur.due > now) continue;
+      const su = zoneSetup(z); const n = st.sur.fired;
+      st.sur.due = null;
+      if(n >= su.sur.length){ save(); continue; }
+      const m = z.surprise[su.sur[n]];
+      st.sur.active = { n, deadline: now + (m.seconds || 180) * 1000 }; st.sur.fired = n + 1; save();
+      alarm(z, m); changed = true; break;
+    }
+  }
+  document.querySelectorAll("[data-countdown]").forEach(e => { const a = activeSur(); if(a) e.textContent = mmss(a.st.sur.active.deadline - now); });
+  const slot = document.getElementById("surslot");
+  if(slot && (changed || (!!activeSur() !== !!slot.firstElementChild))) slot.innerHTML = surBar();
+}
+setInterval(tick, 1000);
+
+function alarm(z, m){
+  buzz([200,100,200,100,300]);
+  const d = document.createElement("div"); d.className = "full alarm";
+  d.innerHTML = `<div class="inner"><div class="bigic">${ic("bolt")}</div><div class="big">돌발 미션!</div>
+    <div class="sub"><b>${esc(z.name)}</b>에서 미션이 떴어요.<br>${mmss((m.seconds||180)*1000)} 안에 풀면 <b>+${SC.surprise}점</b>!</div>
+    <button class="btn gold" id="ago" style="margin-top:22px">지금 도전하기</button>
+    <button class="btn ghost" id="alt">나중에 (시간은 계속 흘러요)</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#ago").onclick = () => { d.remove(); openSurprise(); };
+  d.querySelector("#alt").onclick = () => { d.remove(); render(); };
+}
+
+function openSurprise(){
+  const a = activeSur(); if(!a) return;
+  const { z, st } = a, su = zoneSetup(z), n = st.sur.active.n, m = z.surprise[su.sur[n]];
+  const key = `s|${z.id}|${n}`, dis = [];
+  const hd = qHead(m);
+  const draw = el => {
+    el.querySelector("#sbody").innerHTML = `<div class="tx" style="font-size:17px;font-weight:600;line-height:1.5">${esc(m.q)}</div>${hd.where}${qInputs(m, key, dis, `${S.player.sid}|${z.id}|sur${n}`)}${hd.ans}`;
+  };
+  sheet(`<div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">${ic("bolt")}돌발 미션 · ${esc(z.name)}</h3><span class="timer" data-countdown>${mmss(st.sur.active.deadline - Date.now())}</span></div>
+    <p class="small muted" style="margin:6px 0 0">시간 안에 풀면 +${SC.surprise}점</p>
+    <div id="sbody" style="margin-top:12px"></div>
+    <button class="btn ghost" data-close style="margin-top:14px">닫기 (시간은 계속 흘러요)</button>`, el => {
+    el.dataset.sur = "1"; el.querySelector(".sheet").classList.add("sur");
+    draw(el);
+    let cool = 0;
+    const win = () => {
+      st.sur.res[n] = "ok"; st.sur.active = null; save();
+      addPts(`sur:${z.id}:${n}`, SC.surprise, { type:"surprise", zone:z.id, zoneName:z.name, item:m.q.slice(0,40) }, true);
+      closeSheet(); buzz([60,40,120]); toast(`돌발 미션 성공! +${SC.surprise}점`); render();
+    };
+    const fail = (t, btn) => { if(btn) btn.disabled = true; cool = Date.now() + 5000; const s = el.querySelector(".sheet"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); setMsg(key, t); };
+    H[key] = {
+      q: m, redraw: () => draw(el),
+      cooling: () => { if(cool > Date.now()){ setMsg(key, `${Math.ceil((cool-Date.now())/1000)}초 뒤에 다시`); return true; } return false; },
+      answer(val, btn){
+        if(this.cooling()) return;
+        if(checkQ(m, val)) return win();
+        if(m.type === "choice" || m.type === "ox") dis.push(val);
+        fail("아니에요! 다시 찾아보세요. (5초 대기)", btn);
+      },
+      orderDone(ok){ if(ok) return win(); draw(el); fail("순서가 달라요! (5초 대기)"); },
+    };
+  }, () => render());
+}
+
+/* ---------- 미니게임 ---------- */
+function openMini(id){
+  const z = zoneById(id), mg = z.mini; if(!mg) return;
+  const first = S.pts["mini:"+id] === undefined;
+  const d = document.createElement("div"); d.className = "mg";
+  document.body.appendChild(d);
+  setFab(false);
+  const finish = score => {
+    score = Math.max(0, Math.min(SC.miniMax, Math.round(score)));
+    if(first) addPts("mini:"+id, score, { type:"mini", zone:z.id, zoneName:z.name, item: mg.type === "memory" ? "카드 짝 맞추기" : "OX 스피드" });
+    d.querySelector(".inner").innerHTML = `<div style="text-align:center;padding-top:40px"><div class="bigic">${ic("game")}</div><div style="font-size:32px;font-weight:800">${score} / ${SC.miniMax}점</div>
+      <p class="muted">${first ? "점수가 기록됐어요!" : "연습 게임이라 점수는 처음 기록 그대로예요."}</p>
+      <button class="btn" id="mgx" style="margin-top:16px">돌아가기</button></div>`;
+    d.querySelector("#mgx").onclick = () => { d.remove(); render(); };
+  };
+  const header = sub => `<div style="display:flex;align-items:center;gap:10px"><button class="back" id="mgq">← 그만하기</button><span class="small muted" style="margin-left:auto">${esc(z.name)} · ${first ? `최대 ${SC.miniMax}점` : "연습"}</span></div><h2 style="margin-top:6px">${sub}</h2>`;
+  const bindQuit = () => d.querySelector("#mgq").onclick = () => { clearInterval(timer); d.remove(); render(); };
+  let timer = null;
+  if(mg.type === "memory"){
+    const cards = shuffle(mg.pairs.flatMap((p,i) => [{ t:p[0], i }, { t:p[1], i }]), Math.random);
+    let open = [], hit = new Set(), tries = 0, lock = false;
+    d.innerHTML = `<div class="inner">${header("카드 짝 맞추기")}<p class="small muted">낱말과 뜻이 짝인 카드 두 장을 찾아 뒤집으세요. 적게 틀릴수록 점수가 높아요.</p><div class="mem" id="mem"></div><p class="small muted" id="mtr" style="margin-top:12px"></p></div>`;
+    bindQuit();
+    const draw = () => {
+      d.querySelector("#mem").innerHTML = cards.map((c,ix) => { const up = open.includes(ix) || hit.has(c.i); return `<button data-c="${ix}" class="${up ? (hit.has(c.i) ? "hit" : "") : "back"}" ${hit.has(c.i)?"disabled":""}>${up ? esc(c.t) : ""}</button>`; }).join("");
+      d.querySelector("#mtr").textContent = `시도 ${tries}번 · 맞춘 짝 ${hit.size}/${mg.pairs.length}`;
+      d.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+        const ix = +b.dataset.c; if(lock || open.includes(ix) || hit.has(cards[ix].i)) return;
+        open.push(ix); draw();
+        if(open.length === 2){
+          tries++; const [a,b2] = open;
+          if(cards[a].i === cards[b2].i){ hit.add(cards[a].i); open = []; buzz(30); draw(); if(hit.size === mg.pairs.length) setTimeout(() => finish(SC.miniMax - Math.max(0, tries - mg.pairs.length - 1)), 500); }
+          else { lock = true; setTimeout(() => { open = []; lock = false; draw(); }, 800); }
+        }
+      });
+    };
+    draw();
+  } else {
+    const items = shuffle(mg.items, Math.random);
+    let i = 0, right = 0, left = 5000, t0 = 0;
+    d.innerHTML = `<div class="inner">${header("5초 OX 스피드 퀴즈")}<p class="small muted">문제마다 5초! 맞힐수록 점수가 올라가요.</p><div id="sx"></div></div>`;
+    bindQuit();
+    const next = () => {
+      if(i >= items.length){ clearInterval(timer); return finish(right / items.length * SC.miniMax); }
+      t0 = Date.now();
+      d.querySelector("#sx").innerHTML = `<div class="card"><div class="small muted">${i+1} / ${items.length}</div><div style="font-size:20px;font-weight:800;line-height:1.45;margin-top:8px">${esc(items[i].q)}</div>
+        <div class="tbar"><i id="tb" style="width:100%"></i></div><div class="oxr" style="margin-top:16px"><button data-ox="O">O</button><button data-ox="X">X</button></div></div>`;
+      d.querySelectorAll("[data-ox]").forEach(b => b.onclick = () => { if(b.dataset.ox === items[i].a){ right++; buzz(30); } i++; next(); });
+    };
+    timer = setInterval(() => { const el = d.querySelector("#tb"); if(!el) return; const p = 1 - (Date.now() - t0) / left; el.style.width = Math.max(0, p*100) + "%"; if(p <= 0){ i++; next(); } }, 100);
+    next();
+  }
+}
+
+/* ---------- 점수 · 도감 ---------- */
+function renderScore(){
+  const rows = [
+    ["존 탈출", sumBy("zone:") + sumBy("all")],
+    ["돌발 미션", sumBy("sur:")],
+    ["숨은 코드", sumBy("hid:") + sumBy("set:")],
+    ["발표 코드", sumBy("talk:")],
+    ["인기 포스터 투표", sumBy("vote:")],
+    ["미니게임", sumBy("mini:")],
+    ["협동 미션", sumBy("coop:")],
+  ];
+  const zones = G.zones.map(z => {
+    const st = S.zones[z.id], su = zoneSetup(z);
+    const sres = st && st.sur ? Object.values(st.sur.res) : [];
+    const pH = (z.posters||[]).map(p => `<div class="${S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
+    const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${ic("mic")}${esc(p.name)}</div>`).join("");
+    return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="width:12px;height:12px;border-radius:4px;background:${z.color};display:inline-block"></b><b style="font-size:17px">${esc(z.name)}</b>
+      <span class="small muted" style="margin-left:auto">${zoneDone(z.id) ? "탈출 ✓" : "탈출 전"} · 돌발 ${sres.filter(x=>x==="ok").length}/${su.sur.length} · 투표 ${S.pts["vote:"+z.id] !== undefined ? "✓" : "-"} · 미니 ${S.pts["mini:"+z.id] ?? "-"}</span></div>
+      ${pH ? `<div class="small muted" style="margin-top:12px">${ic("search")}숨은 코드 도감 (${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length})</div><div class="dex">${pH}</div>` : ""}
+      ${pB ? `<div class="small muted" style="margin-top:12px">${ic("mic")}발표 듣기</div><div class="dex">${pB}</div>` : ""}</div>`;
+  }).join("");
+  $app.innerHTML = topBar() + `
+    <button class="back" data-act="home" style="margin-top:8px">← 지도로</button>
+    <div class="card" style="text-align:center"><div class="small muted">내 점수</div><div class="scorebig">${total()}</div>
+      <div class="brk narrow" style="text-align:left">${rows.map(r => `<span>${r[0]}</span><b>${r[1]}점</b>`).join("")}</div>
+      <p class="small muted" style="margin:12px 0 0">아직 못 찾은 포스터와 부스가 회색으로 보여요. 찾아가 보세요!</p></div>
+    ${zones}`;
+}
+
+function renderFinal(){
+  const sec = S.allAt ? Math.round((S.allAt - S.player.startedAt)/1000) : 0;
+  $app.innerHTML = topBar() + `<div class="narrow">
+    <div class="cert">
+      <img class="emb" src="img/logo-seal.png" alt="" width="72" height="72">
+      <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>
+      <div class="who">${esc(S.player.sid)} ${esc(S.player.name)}</div>
+      <div class="muted" style="margin-top:4px">${esc(S.player.group)}조 · 5개 존 모두 탈출 · ${fmtSec(sec)}</div>
+      <div style="font-size:40px;font-weight:800;color:#8A6A1C;margin-top:10px">${total()}점</div>
+      <div class="muted small" style="margin-top:10px">인증 코드</div>
+      <div class="code">${verifyCode("ALL")}</div>
+      <div class="muted small" style="margin-top:8px">${S.allAt ? new Date(S.allAt).toLocaleString("ko-KR") : ""}</div>
+    </div>
+    <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요. 인증 코드는 기록 시트의 코드와 같아야 해요.<br>숨은 코드·발표 코드를 더 모으면 점수는 계속 올라가요!</p>
+    <button class="btn ghost" data-act="score">내 도감 보기</button><div style="height:8px"></div>
+    <button class="btn ghost" data-act="home">지도로 돌아가기</button></div>`;
+}
+
+/* ---------- 창 · 선생님 메뉴 ---------- */
+function sheet(html, onMount, onClose){
+  closeSheet();
+  const ov = document.createElement("div"); ov.className = "ov"; ov.id = "ov";
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  ov._onClose = onClose;
+  ov.addEventListener("click", e => { if(e.target === ov || e.target.hasAttribute("data-close")) closeSheet(true); });
+  document.body.appendChild(ov);
+  if(onMount) onMount(ov);
+}
+function ask(text, yes, onYes){
+  sheet(`<h3>${esc(text)}</h3><div style="display:grid;gap:8px;margin-top:16px"><button class="btn" id="yes">${esc(yes)}</button><button class="btn ghost" data-close>취소</button></div>`,
+    el => el.querySelector("#yes").onclick = () => { closeSheet(); onYes(); });
+}
+function closeSheet(byUser){ const o = document.getElementById("ov"); if(o){ o.remove(); if(byUser && o._onClose) o._onClose(); } }
+
+function adminTap(){
+  const now = Date.now(); adminTaps = adminTaps.filter(t => now - t < 2500); adminTaps.push(now);
+  if(adminTaps.length < 5) return;
+  adminTaps = [];
+  sheet(`<h3>선생님 메뉴</h3><label class="lab" for="pin">비밀번호</label><input class="field" id="pin" inputmode="numeric" type="password"><div style="height:12px"></div><button class="btn" id="pinok">열기</button>`, el => {
+    el.querySelector("#pinok").onclick = () => {
+      if(!SEAL.pinOk(G.adminPin, el.querySelector("#pin").value)) return toast("비밀번호가 달라요");
+      sheet(`<h3>선생님 메뉴</h3>
+        <p class="small muted" style="line-height:1.6">게임 서버: ${G.serverUrl ? "설정됨" : (G.recordUrl ? "없음 (Apps Script 로 바로 기록)" : "<b style='color:var(--bad)'>미설정 (questions.js의 serverUrl)</b>")}<br>전송 대기: ${(S.outbox||[]).length}건</p>
+        <div class="admin"><div class="row">
+          <button class="btn ghost small" id="ans">${showAnswers ? "정답 숨기기" : "정답 보기 (테스트용)"}</button>
+          <button class="btn ghost small" id="surnow">돌발 미션 지금 띄우기</button>
+          <button class="btn ghost small" id="resend">기록 다시 보내기</button>
+          ${G.sealed ? `<p class="small muted">코드 스티커·정답표는 PC 폴더의 print.html 에서 인쇄해요 (공개 주소에는 정답이 없어요).</p>` : `<a class="btn ghost small" href="print.html" target="_blank" rel="noopener" style="text-decoration:none">코드 스티커·정답표 인쇄</a>`}
+          <button class="btn ghost small" id="reset" style="color:var(--bad)">이 기기 초기화</button>
+        </div></div>
+        <p class="small muted" style="margin-top:12px;line-height:1.6">‘정답 보기’를 켜고 존에 들어가면 ‘이 존 클리어 처리’ 버튼도 보여요. ‘돌발 미션 지금 띄우기’는 지금 보고 있는 존(없으면 첫 존)의 미션을 바로 띄워요.</p>
+        <button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el2 => {
+        el2.querySelector("#ans").onclick = () => { showAnswers = !showAnswers; closeSheet(); render(); };
+        el2.querySelector("#resend").onclick = () => { flush(); toast("전송을 다시 시도했어요"); };
+        el2.querySelector("#surnow").onclick = () => {
+          const z = view.name === "zone" ? zoneById(view.id) : G.zones[0]; const st = zstate(z.id), su = zoneSetup(z);
+          if(st.sur.fired >= su.sur.length){ st.sur.fired = 0; st.sur.res = {}; Object.keys(S.pts).filter(k => k.startsWith(`sur:${z.id}:`)).forEach(k => delete S.pts[k]); }
+          st.sur.active = null; st.sur.due = Date.now(); save(); closeSheet(); tick();
+        };
+        el2.querySelector("#reset").onclick = () => ask("이 기기의 진행 기록을 모두 지울까요?", "모두 지우기", () => { try{ localStorage.removeItem(KEY); }catch(e){} S = blank(); showAnswers = false; view = { name:"home" }; render(); });
+      });
+    };
+  });
+}
+
+$app.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if(!a) return;
+  const act = a.dataset.act;
+  if(act === "title") adminTap();
+  else if(act === "home"){ view = { name:"home" }; render(); scrollTo(0,0); }
+  else if(act === "final"){ view = { name:"final" }; render(); scrollTo(0,0); }
+  else if(act === "score"){ view = { name:"score" }; render(); scrollTo(0,0); }
+  else if(act === "door") openDoor(view.id);
+  else if(act === "sur") openSurprise();
+  else if(act === "mini") openMini(view.id);
+  else if(act === "vote") openVote(view.id);
+  else if(act === "guide") openGuide(zoneById(view.id), +a.dataset.i);
+  else if(act === "coophost"){ if(!S.zones[view.id] || !online()) return toast("인터넷 연결을 확인해 주세요"); openRoom(zoneById(view.id), null); }
+  else if(act === "coopback") openRoom(zoneById(view.id), a.dataset.room);
+  else if(act === "coopscan") scanToJoin(zoneById(view.id));
+  else if(act === "coopswap") openSwap(zoneById(view.id));
+  else if(act === "forceclear"){ const id = view.id; ask("이 존을 클리어 처리할까요? 기록에 ‘수동’으로 남아요.", "클리어 처리", () => doEscape(id, true)); }
+  else if(act === "zoom"){ const i = document.getElementById("mapinner"); i.classList.toggle("big"); a.textContent = i.classList.contains("big") ? "축소" : "확대"; }
+});
+
+window.__game = { zoneById, zoneSetup, zoneDone, zstate, doEscape, tick, total, teamLink, parseTeam, joinFrom, openRoom, myPid, get S(){ return S; }, get view(){ return view; } };
+if("serviceWorker" in navigator && location.protocol === "https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+/* ---------- 물방울 연출 ----------
+   1) 누른 자리에서 물방울이 퍼짐 (transform·opacity 만 써서 싼 폰도 부드러움)
+   2) 크롬 계열(안드로이드 크롬·삼성 인터넷) + 넉넉한 폰에서만: 상단 막대·코드 입력 버튼 뒤가 물방울 렌즈처럼 굴절돼 보임.
+      아이폰 사파리는 이 기능이 없어 흐린 유리로 보입니다. (nikdelvin/liquid-glass 의 변위 지도 방식, MIT) */
+const Liquid = (() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const TAP = ".btn,.fab,.seg button,.opt,.zc,button.chip,.gp,.oxr button";
+  document.addEventListener("pointerdown", e => {
+    if(calm.matches) return;
+    const b = e.target.closest && e.target.closest(TAP);
+    if(!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = document.createElement("span");
+    d.className = "drip"; d.style.left = (e.clientX - r.left) + "px"; d.style.top = (e.clientY - r.top) + "px";
+    b.appendChild(d);
+    const k = Math.max(r.width, r.height) / 9;
+    const a = d.animate([{ transform:"scale(.2)", opacity:1 }, { transform:`scale(${k})`, opacity:0 }], { duration:620, easing:"cubic-bezier(.2,.8,.2,1)" });
+    a.onfinish = a.oncancel = () => d.remove();
+  }, { passive:true, capture:true });
+
+  const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  const strong = brands.some(x => /Chromium/.test(x.brand)) && (navigator.hardwareConcurrency || 4) >= 6 && (navigator.deviceMemory || 4) >= 4;
+  if(!strong) return { on:false };
+  const cache = new Map();
+  const map = (w, h, r, depth) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><style>.m{mix-blend-mode:screen}</style><defs>
+     <linearGradient id="Y" x1="0" x2="0" y1="${Math.ceil(r/h*15)}%" y2="${Math.floor(100-r/h*15)}%"><stop offset="0%" stop-color="#0F0"/><stop offset="100%" stop-color="#000"/></linearGradient>
+     <linearGradient id="X" x1="${Math.ceil(r/w*15)}%" x2="${Math.floor(100-r/w*15)}%" y1="0" y2="0"><stop offset="0%" stop-color="#F00"/><stop offset="100%" stop-color="#000"/></linearGradient></defs>
+     <rect width="${w}" height="${h}" fill="#808080"/><g filter="blur(2px)"><rect width="${w}" height="${h}" fill="#000080"/>
+     <rect width="${w}" height="${h}" fill="url(#Y)" class="m"/><rect width="${w}" height="${h}" fill="url(#X)" class="m"/>
+     <rect x="${depth}" y="${depth}" width="${w-2*depth}" height="${h-2*depth}" fill="#808080" rx="${r}" ry="${r}" filter="blur(${depth}px)"/></g></svg>`);
+  const filter = (w, h, r, depth, strength) => {
+    const key = [w, h, r, depth, strength].join("x");
+    if(!cache.has(key)) cache.set(key, "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="d" color-interpolation-filters="sRGB">
+       <feImage x="0" y="0" width="${w}" height="${h}" href="${map(w, h, r, depth)}" result="m"/>
+       <feDisplacementMap in="SourceGraphic" in2="m" scale="${strength}" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`) + "#d");
+    return cache.get(key);
+  };
+  const SPEC = [[".fab", 26, 10, 40, 6], [".top", 0, 8, 34, 10]];
+  let raf = 0;
+  function apply(){
+    raf = 0;
+    for(const [sel, rad, depth, strength, blur] of SPEC){
+      document.querySelectorAll(sel).forEach(el => {
+        const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+        if(!w || !h || el.dataset.lg === `${w}x${h}`) return;
+        el.dataset.lg = `${w}x${h}`;
+        const r = rad || 2;
+        el.style.backdropFilter = `blur(${blur/2}px) url("${filter(w, h, rad ? Math.min(r, h/2) : r, depth, strength)}") blur(${blur/2}px) saturate(170%)`;
+      });
+    }
+  }
+  const soon = () => { if(!raf) raf = requestAnimationFrame(apply); };
+  new MutationObserver(soon).observe(document.body, { childList:true, subtree:true });
+  addEventListener("resize", () => { document.querySelectorAll("[data-lg]").forEach(el => delete el.dataset.lg); soon(); });
+  soon();
+  return { on:true };
+})();
+
+applyContent();
+render();
+handleHash();
+fetchContent(); setInterval(fetchContent, 120000);
+tick();
+if(S.outbox && S.outbox.length) flushSoon(2000);
+}
+</script>
+</body>
+</html>

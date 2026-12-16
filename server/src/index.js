@@ -75,7 +75,7 @@ export default {
 
     if (p === "/api/rec" && req.method === "POST") return saveRecords(req, env);
     // 포스터: 게임은 올라간 것만 받고, 관리자는 PIN 으로 올리기·고치기
-    if (p === "/api/content") return publicContent(env, (o, st, h) => json(env, o, st, h));
+    if (p === "/api/content") return publicContent(env, (o, st, h) => json(env, o, st, h), pinOk(env, req, url));
     const t = p.match(/^\/api\/poster\/(\d+)\/(thumb|view)$/);
     if (t) return thumb(env, +t[1], false, t[2] === "view");
     if (p.startsWith("/api/admin/posters") || p === "/api/admin/lock") {

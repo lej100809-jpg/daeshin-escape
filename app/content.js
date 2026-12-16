@@ -9,6 +9,7 @@
    ===================================================================== */
 (function(){
   const norm = s => String(s || "").normalize("NFC").toLowerCase().replace(/[\s.,·・'"“”‘’!?~()\[\]{}\-_/:;&]/g, "");
+  const key = c => window.SEAL ? window.SEAL.codeKey(c) : norm(c);   // 가린 코드·원래 코드 모두 같은 열쇠로
   const isExample = q => /^\s*\[예시\]/.test(String(q && q.q || ""));
 
   function mergeZone(base, posters){
@@ -22,10 +23,10 @@
     if(merged.length < (z.pick || 0)) merged = merged.concat(ex.slice(0, z.pick - merged.length));
     z.pool = merged;
     const byCode = new Map();
-    (base.posters || []).forEach(p => byCode.set(norm(p.code), Object.assign({}, p)));
+    (base.posters || []).forEach(p => byCode.set(key(p.code), Object.assign({}, p)));
     posters.forEach(p => {
       if(!p.code) return;
-      const k = norm(p.code), prev = byCode.get(k) || {};
+      const k = key(p.code), prev = byCode.get(k) || {};
       byCode.set(k, Object.assign({}, prev, { name: p.title || prev.name, code: p.code, pid: p.id }));
     });
     z.posters = [...byCode.values()];
@@ -41,9 +42,9 @@
 
   // 같은 코드가 questions.js 의 어느 포스터에 이미 있는지 (관리자 화면 안내용)
   function codeOwner(base, code){
-    const k = norm(code);
-    for(const z of base) for(const p of (z.posters || [])) if(norm(p.code) === k) return { zone: z, poster: p };
-    for(const z of base) for(const b of (z.booths || [])) if(norm(b.code) === k) return { zone: z, poster: b, booth: true };
+    const k = key(code);
+    for(const z of base) for(const p of (z.posters || [])) if(key(p.code) === k) return { zone: z, poster: p };
+    for(const z of base) for(const b of (z.booths || [])) if(key(b.code) === k) return { zone: z, poster: b, booth: true };
     return null;
   }
 

@@ -57,6 +57,7 @@ tr{break-inside:avoid}
   <button id="pr">인쇄하기</button>
 </div>
 <div class="wrap" id="out"><div style="max-width:320px;margin:30px auto;text-align:center"><p style="font-weight:600">선생님 메뉴 비밀번호를 넣어 주세요</p><input id="pin" type="password" inputmode="numeric" style="font-size:18px;padding:12px;border-radius:10px;border:1.5px solid #CBD2DC;width:100%;font-family:inherit"><button id="pinok" style="margin-top:10px;width:100%;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#FACC15;font-family:inherit;cursor:pointer">열기</button><p id="pinmsg" style="color:#c00;font-size:13px"></p></div></div>
+<script src="seal.js"></script>
 <script src="questions.js"></script>
 <script src="content.js"></script>
 <script>
@@ -65,17 +66,17 @@ const G = window.GAME;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TL = { text:"주관식", number:"숫자", choice:"객관식", ox:"OX", order:"순서" };
 const LK = { word:"낱말", arrow:"방향", color:"색깔", symbol:"기호", dial:"숫자 다이얼" };
-const ans = q => q.type === "order" ? q.items.join(" → ") : (q.answer || []).join(" / ");
+const ans = q => (q.ordH || (q.answer || []).some(SEAL.sealed)) ? "(가려짐)" : q.type === "order" ? q.items.join(" → ") : (q.answer || []).join(" / ");
 const head = z => `<h2><span class="dot" style="background:${esc(z.color)}"></span>${esc(z.name)} <span style="font-size:11pt;color:#666;font-weight:400">· ${esc(z.place)}</span></h2>`;
 
 const stk = () => `<section class="pg" data-sec="stk"><h1>🔍 숨은 코드 스티커</h1>
   <p class="note">점선대로 잘라 포스터 구석(오른쪽 아래 등)에 붙이세요. 이름이 적힌 포스터에 붙여야 도감과 투표가 맞게 나옵니다.</p>
-  ${G.zones.filter(z => (z.posters||[]).length).map(z => `<div class="zone">${head(z)}<div class="stk">${z.posters.map(p => `<div><span class="l">🔍 숨은 코드</span><span class="c">${esc(p.code)}</span><span class="n">${esc(p.name)}</span></div>`).join("")}</div></div>`).join("")}
+  ${G.zones.filter(z => (z.posters||[]).length).map(z => `<div class="zone">${head(z)}<div class="stk">${z.posters.map(p => `<div><span class="l">🔍 숨은 코드</span><span class="c">${esc(SEAL.sealed(p.code) ? "(가려짐)" : p.code)}</span><span class="n">${esc(p.name)}</span></div>`).join("")}</div></div>`).join("")}
 </section>`;
 
 const bth = () => `<section class="pg" data-sec="bth"><h1>🎤 발표 코드 카드 (부스 학생용)</h1>
   <p class="note">부스를 맡은 학생에게 나눠 주세요. 관람 학생에게 보이지 않게 두고, 설명을 끝까지 들은 친구에게만 말로 알려 줍니다.</p>
-  ${G.zones.filter(z => (z.booths||[]).length).map(z => `<div class="zone">${head(z)}<div class="bth">${z.booths.map(b => `<div><span class="l">🎤 발표 코드</span><span class="n">${esc(b.name)}</span><span class="c">${esc(b.code)}</span><span class="t">설명을 끝까지 들은 친구에게만 알려 주세요.<br>화면을 보여 주거나 사진 찍게 하지 마세요.</span></div>`).join("")}</div></div>`).join("")}
+  ${G.zones.filter(z => (z.booths||[]).length).map(z => `<div class="zone">${head(z)}<div class="bth">${z.booths.map(b => `<div><span class="l">🎤 발표 코드</span><span class="n">${esc(b.name)}</span><span class="c">${esc(SEAL.sealed(b.code) ? "(가려짐)" : b.code)}</span><span class="t">설명을 끝까지 들은 친구에게만 알려 주세요.<br>화면을 보여 주거나 사진 찍게 하지 마세요.</span></div>`).join("")}</div></div>`).join("")}
 </section>`;
 
 const ansSec = () => `<section class="pg" data-sec="ans"><h1>📋 교사용 정답표 · 코드 목록</h1>
@@ -88,22 +89,28 @@ const ansSec = () => `<section class="pg" data-sec="ans"><h1>📋 교사용 정�
       ${(z.surprise||[]).map(q => `<tr><td>⚡ 돌발</td><td>${esc(q.q)} (${q.seconds||180}초)</td><td class="a">${esc(ans(q))}</td></tr>`).join("")}
     </table>
     ${(z.posters||[]).length || (z.booths||[]).length ? `<table><tr><th style="width:12%">종류</th><th>포스터 / 부스</th><th style="width:26%">코드</th></tr>
-      ${(z.posters||[]).map(p => `<tr><td>숨은 코드</td><td>${esc(p.name)}</td><td class="a">${esc(p.code)}</td></tr>`).join("")}
-      ${(z.booths||[]).map(p => `<tr><td>발표 코드</td><td>${esc(p.name)}</td><td class="a">${esc(p.code)}</td></tr>`).join("")}
+      ${(z.posters||[]).map(p => `<tr><td>숨은 코드</td><td>${esc(p.name)}</td><td class="a">${esc(SEAL.sealed(p.code) ? "(가려짐)" : p.code)}</td></tr>`).join("")}
+      ${(z.booths||[]).map(p => `<tr><td>발표 코드</td><td>${esc(p.name)}</td><td class="a">${esc(SEAL.sealed(p.code) ? "(가려짐)" : p.code)}</td></tr>`).join("")}
     </table>` : ""}
   </div>`).join("")}
 </section>`;
 
 // 관리자 화면에서 올린 포스터(숨은 코드·퀴즈)도 함께 인쇄
-const show = async () => {
-  const srv = String(G.serverUrl || "").replace(/\/+$/, ""), GC = window.GAME_CONTENT;
-  let c = null;
-  if(srv) try{ c = await fetch(`${srv}/api/content`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null); }catch(e){}
-  if(!c) try{ c = JSON.parse(localStorage.getItem(GC.cacheKey)); }catch(e){}
-  if(c) G.zones = GC.apply(G.zones, c);
-  document.getElementById("out").innerHTML = stk() + bth() + ansSec(); firstPage();
+// 서버 포스터의 정답·코드는 관리자 PIN 을 넣어야 그대로 받음 (선생님 메뉴 비밀번호로 열면 가려진 채로 나옴)
+const fetchContent = async pin => {
+  const srv = String(G.serverUrl || "").replace(/\/+$/, "");
+  if(!srv) return null;
+  try{ return await fetch(`${srv}/api/content`, { cache: "no-cache", headers: pin ? { "X-Pin": pin } : {} }).then(r => r.ok ? r.json() : null); }catch(e){ return null; }
 };
-const tryPin = () => { if(document.getElementById("pin").value === String(G.adminPin)) show(); else document.getElementById("pinmsg").textContent = "비밀번호가 달라요"; };
+const show = async (c) => {
+  if(c) G.zones = window.GAME_CONTENT.apply(G.zones, c);
+  document.getElementById("out").innerHTML = (c && !c.plain ? `<p class="note">서버에서 올린 포스터의 숨은 코드·정답은 가려져 있어요. 관리자 비밀번호로 열면 보여요.</p>` : "") + stk() + bth() + ansSec(); firstPage();
+};
+const tryPin = async () => {
+  const v = document.getElementById("pin").value, c = await fetchContent(v);
+  if(G.sealed && !(c && c.plain)) return document.getElementById("pinmsg").textContent = "공개 주소에서는 관리자 비밀번호로만 열려요. 정답표는 PC 폴더의 print.html 에서 인쇄하세요.";
+  if((c && c.plain) || SEAL.pinOk(G.adminPin, v)) show(c); else document.getElementById("pinmsg").textContent = "비밀번호가 달라요";
+};
 document.getElementById("pinok").onclick = tryPin;
 document.getElementById("pin").onkeydown = e => { if(e.key === "Enter") tryPin(); };
 const firstPage = () => { let first = true; document.querySelectorAll("[data-sec]").forEach(s => { const on = !s.classList.contains("off"); s.style.breakBefore = on && first ? "auto" : ""; if(on) first = false; }); };

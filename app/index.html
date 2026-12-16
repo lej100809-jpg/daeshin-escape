@@ -388,6 +388,7 @@ body:has(.pv) .fab{opacity:0;pointer-events:none}
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/></symbol>
 </svg>
 <div id="app"></div>
+<script src="seal.js"></script>
 <script src="questions.js"></script>
 <script src="content.js"></script>
 <script src="vendor/qrcode.min.js"></script>
@@ -551,11 +552,7 @@ function paintMap(root){
 }
 
 /* ---------- 공통 문제 입력 ---------- */
-function checkQ(q, val){
-  if(q.type === "number") return q.answer.some(a => numOnly(a) ? numOnly(a) === numOnly(val) : (norm(a) === norm(val) && norm(val) !== ""));
-  if(q.type === "ox") return q.answer.some(a => norm(a) === norm(val));
-  return q.answer.some(a => norm(a) === norm(val) && norm(val) !== "");
-}
+function checkQ(q, val){ return SEAL.ansOk(q, val); }  // 공개 주소의 정답은 가려져 있어서 seal.js 로 비교
 function qInputs(q, key, dis, seed){
   const r = rng(hash(seed));
   dis = dis || [];
@@ -572,8 +569,9 @@ function qInputs(q, key, dis, seed){
   return b + `<div class="msg" data-msg="${key}"></div>`;
 }
 function qHead(q){
-  const hint = q.chosung && q.answer ? `<div class="wh hint">초성 힌트 ${esc(chosung(q.answer[0]))}</div>` : "";
-  const ans = showAnswers ? `<div class="ansv">정답: ${esc(q.type === "order" ? q.items.join(" → ") : (q.answer||[]).join(" / "))}</div>` : "";
+  const cho = q.cho || (q.answer && q.answer[0] && !SEAL.sealed(q.answer[0]) ? chosung(q.answer[0]) : "");
+  const hint = q.chosung && cho ? `<div class="wh hint">초성 힌트 ${esc(cho)}</div>` : "";
+  const ans = showAnswers ? `<div class="ansv">정답: ${G.sealed ? "공개 주소에서는 가려져 있어요 (PC의 print.html 정답표 보기)" : esc(q.type === "order" ? q.items.join(" → ") : (q.answer||[]).join(" / "))}</div>` : "";
   return { where: (q.where ? `<div class="wh">${ic("pin")}${esc(q.where)}</div>` : "") + hint, ans };
 }
 function setMsg(key, t){ const m = document.querySelector(`[data-msg="${CSS.escape(key)}"]`); if(m){ m.textContent = t; m.className = "msg bad"; } }
@@ -587,7 +585,7 @@ document.addEventListener("click", e => {
     if(h.cooling && h.cooling()) return;
     ORD[key] = (ORD[key] || []).concat([el.dataset.v]);
     if(ORD[key].length < h.q.items.length) return h.redraw();
-    const ok = ORD[key].every((v,i) => v === h.q.items[i]); ORD[key] = [];
+    const ok = SEAL.orderOk(h.q, ORD[key]); ORD[key] = [];
     h.orderDone(ok);
   }
 });
@@ -681,7 +679,7 @@ async function renderHome(){
     const su = zoneSetup(z), st = S.zones[id];
     const pips = [...Array(su.n)].map((_,i) => `<i class="${st && st.solved[i] ? "on":""}"></i>`).join("");
     const ev = z.event ? `<span class="tag ev">${z.event.size === 2 ? "짝 미션" : `${z.event.size}인 파티`}</span>` : "";
-    const hid = (z.posters||[]).length ? `<span class="tag">${ic("search")}${(z.posters||[]).filter(p => S.pts["hid:"+norm(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
+    const hid = (z.posters||[]).length ? `<span class="tag">${ic("search")}${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
     const status = done ? `<span class="tag ok">탈출 완료</span>` : !open ? `<span class="tag">앞 존을 먼저</span>` : (id === nz ? `<span class="tag next">${fixed ? "지금 갈 곳" : "추천 다음 존"}</span>` : "");
     return `<button class="zc ${done?"done":""} ${open?"":"locked"}" data-zone="${id}">
       <div class="dot" style="background:${z.color}">${done ? "✓" : esc(LOCKS[su.type].mark)}</div>
@@ -730,8 +728,8 @@ function renderZone(id){
   const found = st.found.map((k, j) => `<div class="clue on${fresh && j === st.found.length - 1 ? " fresh" : ""}"><div class="p">${CIRC[su.pos[k]]}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
   while(found.length < su.n) found.push(`<div class="clue"><div class="p">단서</div><div class="d" style="color:var(--line)">?</div></div>`);
   const posters = z.posters || [], booths = z.booths || [];
-  const hidN = posters.filter(p => S.pts["hid:"+norm(p.code)] !== undefined).length;
-  const talkN = booths.filter(p => S.pts["talk:"+norm(p.code)] !== undefined).length;
+  const hidN = posters.filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length;
+  const talkN = booths.filter(p => S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined).length;
   const miniPts = S.pts["mini:"+id];
   const voted = S.pts["vote:"+id] !== undefined;
   $app.innerHTML = `
@@ -1245,10 +1243,11 @@ function openVote(id, after){
 
 /* ---------- 코드 입력 (숨은 코드 · 발표 코드) ---------- */
 function findCode(val){
-  const v = norm(val); if(!v) return null;
+  if(!norm(val)) return null;
+  const v = SEAL.codeKey(val);
   for(const z of G.zones){
-    for(const p of (z.posters||[])) if(norm(p.code) === v) return { kind:"hid", z, p };
-    for(const p of (z.booths||[])) if(norm(p.code) === v) return { kind:"talk", z, p };
+    for(const p of (z.posters||[])) if(SEAL.codeKey(p.code) === v) return { kind:"hid", z, p };
+    for(const p of (z.booths||[])) if(SEAL.codeKey(p.code) === v) return { kind:"talk", z, p };
   }
   return null;
 }
@@ -1268,13 +1267,13 @@ function openCodeInput(){
         res.innerHTML = `<span style="color:var(--bad)">없는 코드예요. 글자를 다시 확인해 보세요.</span>`; el.querySelector(".sheet").classList.remove("shake"); void el.offsetWidth; el.querySelector(".sheet").classList.add("shake"); return;
       }
       S.codeWrong = 0;
-      const key = f.kind + ":" + norm(f.p.code);
+      const key = f.kind + ":" + SEAL.codeKey(f.p.code);
       if(S.pts[key] !== undefined){ res.innerHTML = `<span class="muted">이미 찾은 코드예요 · ${esc(f.p.name)}</span>`; inp.value = ""; return; }
       let msg;
       if(f.kind === "hid"){
         addPts(key, SC.hidden, { type:"hidden", zone:f.z.id, zoneName:f.z.name, item:f.p.name });
         msg = `${ic("search")}숨은 코드 발견! <b>${esc(f.p.name)}</b> <span style="color:var(--gold)">+${SC.hidden}점</span>`;
-        const allF = f.z.posters.every(p => S.pts["hid:"+norm(p.code)] !== undefined);
+        const allF = f.z.posters.every(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined);
         if(allF && addPts("set:"+f.z.id, SC.hiddenSet, { type:"hiddenSet", zone:f.z.id, zoneName:f.z.name, item:"숨은 코드 모두 찾음" }, true))
           msg += `<br>${ic("spark")}${esc(f.z.name)} 숨은 코드를 모두 찾았어요! <span style="color:var(--gold)">보너스 +${SC.hiddenSet}점</span>`;
       } else {
@@ -1435,11 +1434,11 @@ function renderScore(){
   const zones = G.zones.map(z => {
     const st = S.zones[z.id], su = zoneSetup(z);
     const sres = st && st.sur ? Object.values(st.sur.res) : [];
-    const pH = (z.posters||[]).map(p => `<div class="${S.pts["hid:"+norm(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
-    const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+norm(p.code)] !== undefined ? "on" : ""}">${ic("mic")}${esc(p.name)}</div>`).join("");
+    const pH = (z.posters||[]).map(p => `<div class="${S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
+    const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${ic("mic")}${esc(p.name)}</div>`).join("");
     return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="width:12px;height:12px;border-radius:4px;background:${z.color};display:inline-block"></b><b style="font-size:17px">${esc(z.name)}</b>
       <span class="small muted" style="margin-left:auto">${zoneDone(z.id) ? "탈출 ✓" : "탈출 전"} · 돌발 ${sres.filter(x=>x==="ok").length}/${su.sur.length} · 투표 ${S.pts["vote:"+z.id] !== undefined ? "✓" : "-"} · 미니 ${S.pts["mini:"+z.id] ?? "-"}</span></div>
-      ${pH ? `<div class="small muted" style="margin-top:12px">${ic("search")}숨은 코드 도감 (${(z.posters||[]).filter(p => S.pts["hid:"+norm(p.code)] !== undefined).length}/${z.posters.length})</div><div class="dex">${pH}</div>` : ""}
+      ${pH ? `<div class="small muted" style="margin-top:12px">${ic("search")}숨은 코드 도감 (${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length})</div><div class="dex">${pH}</div>` : ""}
       ${pB ? `<div class="small muted" style="margin-top:12px">${ic("mic")}발표 듣기</div><div class="dex">${pB}</div>` : ""}</div>`;
   }).join("");
   $app.innerHTML = topBar() + `
@@ -1490,14 +1489,14 @@ function adminTap(){
   adminTaps = [];
   sheet(`<h3>선생님 메뉴</h3><label class="lab" for="pin">비밀번호</label><input class="field" id="pin" inputmode="numeric" type="password"><div style="height:12px"></div><button class="btn" id="pinok">열기</button>`, el => {
     el.querySelector("#pinok").onclick = () => {
-      if(el.querySelector("#pin").value !== String(G.adminPin)) return toast("비밀번호가 달라요");
+      if(!SEAL.pinOk(G.adminPin, el.querySelector("#pin").value)) return toast("비밀번호가 달라요");
       sheet(`<h3>선생님 메뉴</h3>
         <p class="small muted" style="line-height:1.6">게임 서버: ${G.serverUrl ? "설정됨" : (G.recordUrl ? "없음 (Apps Script 로 바로 기록)" : "<b style='color:var(--bad)'>미설정 (questions.js의 serverUrl)</b>")}<br>전송 대기: ${(S.outbox||[]).length}건</p>
         <div class="admin"><div class="row">
           <button class="btn ghost small" id="ans">${showAnswers ? "정답 숨기기" : "정답 보기 (테스트용)"}</button>
           <button class="btn ghost small" id="surnow">돌발 미션 지금 띄우기</button>
           <button class="btn ghost small" id="resend">기록 다시 보내기</button>
-          <a class="btn ghost small" href="print.html" target="_blank" rel="noopener" style="text-decoration:none">코드 스티커·정답표 인쇄</a>
+          ${G.sealed ? `<p class="small muted">코드 스티커·정답표는 PC 폴더의 print.html 에서 인쇄해요 (공개 주소에는 정답이 없어요).</p>` : `<a class="btn ghost small" href="print.html" target="_blank" rel="noopener" style="text-decoration:none">코드 스티커·정답표 인쇄</a>`}
           <button class="btn ghost small" id="reset" style="color:var(--bad)">이 기기 초기화</button>
         </div></div>
         <p class="small muted" style="margin-top:12px;line-height:1.6">‘정답 보기’를 켜고 존에 들어가면 ‘이 존 클리어 처리’ 버튼도 보여요. ‘돌발 미션 지금 띄우기’는 지금 보고 있는 존(없으면 첫 존)의 미션을 바로 띄워요.</p>
