@@ -41,7 +41,7 @@ const DRAFT = {
     team: str("만든 반·동아리·학생 이름이 보이면 그대로, 없으면 빈 문자열"),
     summary: str("2~3문장 요약 (‘~해요’ 체)"),
     points: strs("핵심 내용 3~5개, 각 40자 이내"),
-    quizzes: { type: "array", items: QUIZ, description: "퀴즈 7개. 형식을 섞어서." },
+    quizzes: { type: "array", items: QUIZ, description: "퀴즈 10개. 형식을 섞고 포스터 곳곳의 내용을 고르게 물어보기." },
     unreadable: { type: "boolean", description: "포스터 글씨를 거의 읽을 수 없으면 true" },
   },
 };
@@ -67,12 +67,12 @@ async function generateWorkersAI(env, imageB64, zoneName, category = "") {
       { role: "system", content: SYSTEM },
       { role: "user", content: [
         { type: "image_url", image_url: { url: `data:image/jpeg;base64,${imageB64}` } },
-        { type: "text", text: `${zoneName}에 전시되는 ${CATS[category] ? `‘${CATS[category]}’ 분류 ` : ""}포스터입니다. 안내 내용과 퀴즈 7개를 JSON 으로 만들어 주세요. 모든 글은 한국어로.` },
+        { type: "text", text: `${zoneName}에 전시되는 ${CATS[category] ? `‘${CATS[category]}’ 분류 ` : ""}포스터입니다. 안내 내용과 퀴즈 10개를 JSON 으로 만들어 주세요. 모든 글은 한국어로.` },
       ] },
     ],
     response_format: { type: "json_schema", json_schema: { name: "poster_draft", schema: DRAFT, strict: true } },
     chat_template_kwargs: { enable_thinking: false },
-    max_tokens: 4096, temperature: 0.3,
+    max_tokens: 6000, temperature: 0.3,
   });
   // OpenAI 형식(choices) 과 예전 Workers AI 형식(response) 둘 다 받음
   const msg = out?.choices?.[0]?.message;
@@ -116,7 +116,7 @@ function cleanDraft(d) {
   return {
     title: clip(d.title, 60).trim(), team: clip(d.team, 60).trim(), summary: clip(d.summary, 400).trim(),
     points: (d.points || []).map(p => clip(p, 80).trim()).filter(Boolean).slice(0, 6),
-    quizzes: (d.quizzes || []).map(cleanQuiz).filter(Boolean).slice(0, 8),
+    quizzes: (d.quizzes || []).map(cleanQuiz).filter(Boolean).slice(0, 12),
     unreadable: !!d.unreadable,
   };
 }
