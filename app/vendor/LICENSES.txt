@@ -9,3 +9,5 @@ pdf.js 4.10.38 (pdfjs-dist) — Apache-2.0, Mozilla. 관리자 화면(admin.html
 - VII-Cae/hyalite--liquid-glass (MIT): 흐린 유리로 물러나는 방식
 - fians/Waves (MIT, © 2014-2018 Alfiana E. Sibuea): 누른 자리 물결 아이디어
 - 스프링 곡선 linear() 값은 감쇠 진동 공식으로 직접 계산 (KevinGrajeda/tailwindcss-spring 의 공식, MIT)
+
+hairline-vault.min.js — Hairline 0.5.1 의 vault 그림만 (https://github.com/lucasmarkes/hairline), MIT License, Copyright (c) 2026 Lucas Marques. esbuild 로 줄임. 최종 탈출 화면에서만 불러옵니다.

@@ -555,6 +555,8 @@ input.field:focus{outline:2px solid var(--z);outline-offset:2px}
 .scan{background:#04100D}
 .gview .ghint{color:var(--text)}
 .bar i{width:100%;transform-origin:left center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+/* 최종 탈출 금고 문 (Hairline) */
+.vault{width:min(168px,44vw);margin:0 auto -8px;--hairline-plate:#0B2620;--hairline-hi:#F3EEDF;--hairline-edge:#D4A93C;--hairline-mid:#5E8A7B;--hairline-lo:#1E4A3E;--hairline-stroke:1}
 </style>
 </head>
 <body>
@@ -812,6 +814,7 @@ document.addEventListener("keydown", e => {
 
 /* ---------- 화면 ---------- */
 function render(){
+  if(vaultFig){ vaultFig.destroy(); vaultFig = null; }
   document.documentElement.style.setProperty("--z", "#9CCFB9");
   for(const k in H) delete H[k];
   if(!S.player){ setFab(false); return renderLogin(); }
@@ -1745,9 +1748,19 @@ function renderScore(){
     ${zones}`;
 }
 
+// 최종 탈출 화면의 금고 문: 다이얼이 돌아가다 빗장이 풀림 (Hairline vault, MIT). 이 화면에서만 불러옴.
+let vaultFig = null;
+function mountVault(){
+  const el = document.getElementById("vault"); if(!el) return;
+  import("./vendor/hairline-vault.min.js").then(m => {
+    if(!el.isConnected) return;
+    vaultFig = m.vault(el, { play:true, intensity:.6, theme:"dark", label:"빗장이 풀린 금고 문" });
+  }).catch(() => el.remove());
+}
 function renderFinal(){
   const sec = S.allAt ? Math.round((S.allAt - S.player.startedAt)/1000) : 0;
   $app.innerHTML = topBar() + `<div class="narrow">
+    <div id="vault" class="vault"></div>
     <div class="cert">
       <img class="emb" src="img/logo-seal.png" alt="" width="72" height="72">
       <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>${ROOMS ? "" : flags("big")}
@@ -1761,6 +1774,7 @@ function renderFinal(){
     <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요.</p>
     <button class="btn ghost" data-act="score">내 도감 보기</button><div style="height:8px"></div>
     <button class="btn ghost" data-act="home">지도로 돌아가기</button></div>`;
+  mountVault();
 }
 
 /* ---------- 창 · 선생님 메뉴 ---------- */

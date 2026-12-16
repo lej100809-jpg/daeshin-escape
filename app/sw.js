@@ -1,8 +1,8 @@
 // 오프라인 대비: 한 번 열린 화면·지도·글꼴을 폰에 저장해 두고, 인터넷이 끊겨도 게임이 계속되게 합니다.
-const CACHE = "dsescape-v10";
+const CACHE = "dsescape-v11";
 const FILES = ["./", "index.html", "questions.js", "content.js", "seal.js", "map.svg", "map-bg.jpg",
   "fonts/Paperlogy-4Regular.woff2", "fonts/Paperlogy-6SemiBold.woff2", "fonts/Paperlogy-8ExtraBold.woff2",
-  "vendor/qrcode.min.js", "vendor/jsQR.min.js", "manifest.webmanifest",
+  "vendor/qrcode.min.js", "vendor/jsQR.min.js", "vendor/hairline-vault.min.js", "manifest.webmanifest",
   "img/logo-seal.png", "img/emblem-brass.png", "img/emblem-ivory.png", "img/icon-192.png", "img/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
