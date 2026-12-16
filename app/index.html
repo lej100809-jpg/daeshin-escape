@@ -736,7 +736,7 @@ function paintMap(root){
     el.classList.toggle("done", zoneDone(z.id));
     el.classList.toggle("next", z.id === nz);
     el.classList.toggle("lockz", !zoneOpen(z.id));
-    el.addEventListener("click", () => openZone(z.id));
+    el.addEventListener("click", () => ROOMS ? openExhibit(z.id) : openZone(z.id));
   });
   const NS = "http://www.w3.org/2000/svg";
   svg.querySelectorAll(SEL).forEach(el => {
@@ -802,6 +802,7 @@ function render(){
   if(!S.player){ setFab(false); return renderLogin(); }
   setFab(view.name !== "final");
   if(view.name === "zone") return renderZone(view.id);
+  if(view.name === "exhibit") return renderExhibit(view.id);
   if(view.name === "final") return renderFinal();
   if(view.name === "score") return renderScore();
   return renderHome();
@@ -910,7 +911,7 @@ async function renderHome(){
       <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
       <div class="mapwrap" id="mapwrap"><div class="mapinner" id="mapinner"></div></div>
       <div class="legend">${G.areas.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
-      <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반의 포스터와 문제가 열려요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
+      <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반에 전시된 포스터를 볼 수 있어요. 문제는 아래 교실 목록에서 풀어요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
     </div>
     ${ROOMS ? coopHome() + `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
     <details class="card help"><summary style="font-weight:600">게임 방법과 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
@@ -934,6 +935,26 @@ function openZone(id){
   if(!zoneById(id)) return toast("이 교실은 아직 전시 준비 중이에요");
   if(!zoneOpen(id)){ return toast("앞 존을 먼저 탈출해야 열려요"); }
   view = { name:"zone", id }; render(); scrollTo(0,0);
+}
+
+// 지도에서 교실을 누르면: 그 교실 전시 포스터만 (문제는 홈 아래 교실 목록에서)
+function openExhibit(id){
+  if(!zoneById(id)) return toast("이 교실은 아직 전시 준비 중이에요");
+  view = { name:"exhibit", id }; render(); scrollTo(0,0);
+}
+function renderExhibit(id){
+  const z = zoneById(id); if(!z){ view = { name:"home" }; return render(); }
+  freezeZone(id); save();
+  document.documentElement.style.setProperty("--z", z.color);
+  const a = areaOf(z);
+  $app.innerHTML = `
+    <div class="zhead">
+      <div style="display:flex;align-items:center;gap:8px"><button class="back" data-act="home">${ic("back")}지도로</button><button class="chip score" id="scorechip" data-act="score" style="margin-left:auto">${ic("star")}${total()}점</button></div>
+      <div id="surslot">${surBar()}</div>
+      <h2>${esc(z.name)}</h2>
+      <div class="pl">${esc(a && a.name || z.place || "")}</div>
+    </div>
+    ${guideCard(z) || `<div class="card"><p class="muted" style="margin:0">이 교실에 올라온 포스터가 아직 없어요.</p></div>`}`;
 }
 
 function renderZone(id){
@@ -1195,13 +1216,14 @@ function guideCard(z){
   return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 반의 포스터</b><span class="small ${n === g.length ? "" : "muted"}">${n} / ${g.length} 봄</span></div>
     ${groups.map(({ c, list }) => `<div class="gcat" data-cat="${esc(c.id)}"><div class="gch"><i></i>${esc(c.name)}<span>${list.length}</span></div>
       <div class="gl">${list.map(([p, i]) => card(p, i)).join("")}</div></div>`).join("")}
-    <p class="small muted" style="margin:10px 0 0">${n === g.length ? "포스터를 모두 봤어요. 아래 문제를 풀어 보세요." : "포스터를 눌러 모두 보면 문제가 열려요. 답은 포스터 실물에도 있어요."}</p></div>`;
+    ${view.name === "exhibit" ? "" : `<p class="small muted" style="margin:10px 0 0">${n === g.length ? "포스터를 모두 봤어요. 아래 문제를 풀어 보세요." : "포스터를 눌러 모두 보면 문제가 열려요. 답은 포스터 실물에도 있어요."}</p>`}</div>`;
 }
 function openGuide(z, i){
   const p = (z.guide || [])[i]; if(!p) return;
   const before = seenAll(z);
   S.seen = S.seen || {}; if(!S.seen[p.id]){ S.seen[p.id] = Date.now(); save(); }
-  const after = () => { if(view.name === "zone" && view.id === z.id){ render(); if(!before && seenAll(z)) toast("포스터를 모두 봤어요. 문제가 열렸어요!"); } };
+  const after = () => { if(view.name === "exhibit" && view.id === z.id) return render();
+    if(view.name === "zone" && view.id === z.id){ render(); if(!before && seenAll(z)) toast("포스터를 모두 봤어요. 문제가 열렸어요!"); } };
   sheet(`${SERVER ? `<button class="gview" data-zoom aria-label="${esc(p.title)} 포스터 크게 보기"><img class="gimg" src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" onerror="this.closest('.gview').remove()"><span class="ghint">${ic("search")}크게 보기</span></button>` : ""}
     <h3 style="margin-top:14px">${esc(p.title)}</h3>${p.team ? `<div class="small muted">${esc(p.team)}</div>` : ""}
     ${p.summary ? `<p style="line-height:1.65;margin:12px 0 0">${esc(p.summary)}</p>` : ""}

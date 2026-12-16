@@ -94,6 +94,10 @@ async def main():
         evs = [x["id"] for x in info if x["ev"]]
         ok(len(evs) == 3 and set(evs) == {"2-5", "프로젝트 2실", "프로젝트 1실"}, f"협동 미션은 정해진 스테이션 3곳에 꼭 배정 ({evs})")
         ok(await pg.evaluate("document.querySelectorAll('.coophome .rc').length") == 3, "홈에 내 협동 미션 3곳 표시")
+        # 지도에서 교실을 누르면 포스터만 (문제·탈출문 없음)
+        await pg.evaluate("document.querySelector('#mapinner rect.zr:not(.empty)').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(500)
+        ok(await pg.evaluate("__game.view.name") == "exhibit" and await pg.locator(".guide .gp").count() > 0 and await pg.locator(".qs, [data-act=door]").count() == 0, "지도에서 교실 누르면 포스터만 보임")
+        await pg.click("[data-act=home]"); await pg.wait_for_timeout(400)
         ok(all(x["n"] == x["pick"] for x in info), "협동 미션은 자물쇠 단서와 따로 (보너스)")
         await pg.screenshot(path="/tmp/rooms-home.png", full_page=True)
 
