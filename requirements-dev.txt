@@ -1,0 +1,5 @@
+# 도구·테스트용 (게임 자체는 설치할 것 없음)
+pillow>=10        # tools/map, tools/posters/make_emblem.py
+fonttools>=4.40   # tools/fonts
+brotli>=1.1       # woff2 저장
+playwright>=1.40  # tests (설치 후: playwright install chromium)

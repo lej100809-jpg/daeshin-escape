@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방탈출 코드 스티커 · 정답표 인쇄</title>
+<meta name="claude:search" content="학교 방탈출 게임 운영용 인쇄 페이지. 포스터에 붙일 숨은 코드 스티커, 부스용 발표 코드 카드, 교사용 정답표와 코드 목록을 A4로 인쇄한다.">
+<style>
+@font-face{font-family:Paperlogy;font-weight:400;src:url(fonts/Paperlogy-4Regular.woff2) format("woff2")}
+@font-face{font-family:Paperlogy;font-weight:600;src:url(fonts/Paperlogy-6SemiBold.woff2) format("woff2")}
+@font-face{font-family:Paperlogy;font-weight:800;src:url(fonts/Paperlogy-8ExtraBold.woff2) format("woff2")}
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Paperlogy,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#F1F3F6}
+.bar{position:sticky;top:0;background:#0E1320;color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:2}
+.bar b{font-size:17px;margin-right:auto}
+.bar label{font-size:14px;display:flex;gap:6px;align-items:center}
+.bar button{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;background:#FACC15;cursor:pointer;font-family:inherit}
+.wrap{max-width:210mm;margin:16px auto;background:#fff;padding:10mm;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 4mm}
+h2{font-size:16px;margin:6mm 0 3mm;display:flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+.note{font-size:12px;color:#555;margin:0 0 4mm;line-height:1.5}
+.stk{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stk div{border:1px dashed #9AA3AF;height:30mm;padding:3mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;break-inside:avoid}
+.stk .l{font-size:9pt;color:#555;font-weight:600}
+.stk .c{font-size:20pt;font-weight:800;letter-spacing:1px;margin:1mm 0}
+.stk .n{font-size:8pt;color:#666}
+.bth{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+.bth div{border:1px dashed #9AA3AF;height:62mm;padding:6mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;break-inside:avoid}
+.bth .l{font-size:12pt;font-weight:800}
+.bth .n{font-size:11pt;color:#444;margin-top:2mm}
+.bth .c{font-size:34pt;font-weight:800;letter-spacing:2px;margin:4mm 0}
+.bth .t{font-size:9.5pt;color:#555;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:3mm}
+th,td{border:1px solid #CBD2DC;padding:4px 6px;text-align:left;vertical-align:top;line-height:1.4}
+th{background:#EEF2F8;font-weight:600}
+td.a{font-weight:600;color:#0B5;white-space:nowrap}
+.pg{break-before:page}
+.pg:first-child{break-before:auto}
+h2{break-after:avoid}
+tr{break-inside:avoid}
+@media print{
+  body{background:#fff}
+  .bar{display:none}
+  .wrap{margin:0;padding:0;box-shadow:none;max-width:none}
+  .off{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>코드 스티커 · 정답표 인쇄</b>
+  <label><input type="checkbox" data-s="stk" checked> 숨은 코드 스티커</label>
+  <label><input type="checkbox" data-s="bth" checked> 발표 코드 카드</label>
+  <label><input type="checkbox" data-s="ans" checked> 교사용 정답표</label>
+  <button id="pr">인쇄하기</button>
+</div>
+<div class="wrap" id="out"><div style="max-width:320px;margin:30px auto;text-align:center"><p style="font-weight:600">선생님 메뉴 비밀번호를 넣어 주세요</p><input id="pin" type="password" inputmode="numeric" style="font-size:18px;padding:12px;border-radius:10px;border:1.5px solid #CBD2DC;width:100%;font-family:inherit"><button id="pinok" style="margin-top:10px;width:100%;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#FACC15;font-family:inherit;cursor:pointer">열기</button><p id="pinmsg" style="color:#c00;font-size:13px"></p></div></div>
+<script src="questions.js"></script>
+<script>
+{
+const G = window.GAME;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TL = { text:"주관식", number:"숫자", choice:"객관식", ox:"OX", order:"순서" };
+const LK = { word:"낱말", arrow:"방향", color:"색깔", symbol:"기호", dial:"숫자 다이얼" };
+const ans = q => q.type === "order" ? q.items.join(" → ") : (q.answer || []).join(" / ");
+const head = z => `<h2><span class="dot" style="background:${esc(z.color)}"></span>${esc(z.name)} <span style="font-size:11pt;color:#666;font-weight:400">· ${esc(z.place)}</span></h2>`;
+
+const stk = `<section class="pg" data-sec="stk"><h1>🔍 숨은 코드 스티커</h1>
+  <p class="note">점선대로 잘라 포스터 구석(오른쪽 아래 등)에 붙이세요. 이름이 적힌 포스터에 붙여야 도감과 투표가 맞게 나옵니다.</p>
+  ${G.zones.filter(z => (z.posters||[]).length).map(z => `<div class="zone">${head(z)}<div class="stk">${z.posters.map(p => `<div><span class="l">🔍 숨은 코드</span><span class="c">${esc(p.code)}</span><span class="n">${esc(p.name)}</span></div>`).join("")}</div></div>`).join("")}
+</section>`;
+
+const bth = `<section class="pg" data-sec="bth"><h1>🎤 발표 코드 카드 (부스 학생용)</h1>
+  <p class="note">부스를 맡은 학생에게 나눠 주세요. 관람 학생에게 보이지 않게 두고, 설명을 끝까지 들은 친구에게만 말로 알려 줍니다.</p>
+  ${G.zones.filter(z => (z.booths||[]).length).map(z => `<div class="zone">${head(z)}<div class="bth">${z.booths.map(b => `<div><span class="l">🎤 발표 코드</span><span class="n">${esc(b.name)}</span><span class="c">${esc(b.code)}</span><span class="t">설명을 끝까지 들은 친구에게만 알려 주세요.<br>화면을 보여 주거나 사진 찍게 하지 마세요.</span></div>`).join("")}</div></div>`).join("")}
+</section>`;
+
+const ansSec = `<section class="pg" data-sec="ans"><h1>📋 교사용 정답표 · 코드 목록</h1>
+  <p class="note">학생에게 보이지 않게 보관하세요. 선생님 메뉴는 게임 제목을 빠르게 5번 누르면 열려요.</p>
+  ${G.zones.map(z => `<div class="zone">${head(z)}
+    <p class="note">자물쇠: ${esc(LK[z.lock && z.lock.type] || "숫자 다이얼")} · 학생마다 존 문제 ${z.pick}개 무작위${z.event ? ` + 팀 미션(${z.event.size}명)` : ""} · 자물쇠 답은 학생마다 다름</p>
+    <table><tr><th style="width:8%">구분</th><th>문제</th><th style="width:26%">정답</th></tr>
+      ${z.pool.map(q => `<tr><td>${TL[q.type]||""}</td><td>${esc(q.q)}</td><td class="a">${esc(ans(q))}</td></tr>`).join("")}
+      ${z.event ? `<tr><td>팀 미션</td><td>${esc(z.event.title)} — 조각: ${z.event.pieces.map((p,i)=>`${i+1}번 ${esc(p)}`).join(", ")}</td><td class="a">${esc(z.event.pieces.join(""))}</td></tr>` : ""}
+      ${(z.surprise||[]).map(q => `<tr><td>⚡ 돌발</td><td>${esc(q.q)} (${q.seconds||180}초)</td><td class="a">${esc(ans(q))}</td></tr>`).join("")}
+    </table>
+    ${(z.posters||[]).length || (z.booths||[]).length ? `<table><tr><th style="width:12%">종류</th><th>포스터 / 부스</th><th style="width:26%">코드</th></tr>
+      ${(z.posters||[]).map(p => `<tr><td>숨은 코드</td><td>${esc(p.name)}</td><td class="a">${esc(p.code)}</td></tr>`).join("")}
+      ${(z.booths||[]).map(p => `<tr><td>발표 코드</td><td>${esc(p.name)}</td><td class="a">${esc(p.code)}</td></tr>`).join("")}
+    </table>` : ""}
+  </div>`).join("")}
+</section>`;
+
+const show = () => { document.getElementById("out").innerHTML = stk + bth + ansSec; firstPage(); };
+const tryPin = () => { if(document.getElementById("pin").value === String(G.adminPin)) show(); else document.getElementById("pinmsg").textContent = "비밀번호가 달라요"; };
+document.getElementById("pinok").onclick = tryPin;
+document.getElementById("pin").onkeydown = e => { if(e.key === "Enter") tryPin(); };
+const firstPage = () => { let first = true; document.querySelectorAll("[data-sec]").forEach(s => { const on = !s.classList.contains("off"); s.style.breakBefore = on && first ? "auto" : ""; if(on) first = false; }); };
+document.querySelectorAll("[data-s]").forEach(c => c.onchange = () => { const sec = document.querySelector(`[data-sec="${c.dataset.s}"]`); if(sec){ sec.classList.toggle("off", !c.checked); firstPage(); } });
+document.getElementById("pr").onclick = () => { try{ window.print(); }catch(e){} };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+tests/shots/
+tests/posts.log
+tools/posters/out/
+tools/posters/node_modules/
+__pycache__/
+.DS_Store
