@@ -38,9 +38,7 @@ label.lab{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:v
 .seg button.on{background:var(--z);border-color:var(--z);color:var(--ink)}
 .hero{padding:44px 4px 8px;text-align:center}
 .hero .emb{display:block;width:112px;height:112px;margin:0 auto 18px}
-.hero .kicker{font-size:14px;font-weight:600;color:var(--brass);margin-bottom:8px}
 .hero h1{font-size:30px;line-height:1.22;letter-spacing:-.5px}
-.hero p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
 .top{position:sticky;top:0;z-index:5;background:rgba(11,38,32,.94);backdrop-filter:blur(8px);padding:12px var(--pad) 10px;margin:0 calc(-1 * var(--pad));border-bottom:1px solid var(--line)}
 .top .row{display:flex;align-items:center;gap:8px}
 .top .ttl{font-weight:800;font-size:16px;flex:1;user-select:none;cursor:default}
@@ -384,23 +382,34 @@ h1,h2,h3,.toast{text-wrap:balance}
 .flags.big i{width:26px;height:32px}
 .flags i.new{animation:flagDrop .7s .9s var(--spring) backwards}
 @keyframes flagDrop{from{transform:translateY(-26px);opacity:0}}
-/* 첫 화면 만국기 */
-.bunting{display:flex;justify-content:space-between;position:relative;margin:0 -4px 26px;padding:0 6px}
-.bunting::before{content:"";position:absolute;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:0;height:2px;background:var(--brass);opacity:.7}
-.bunting i{width:44px;height:54px;display:grid;place-items:center;padding-bottom:10px;font-style:normal;font-weight:800;font-size:17px;color:var(--ink);
-  background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 14%,rgba(255,255,255,.2) 15%,transparent 60%),var(--c);
-  clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);transform-origin:50% 0;animation:sway 2.6s calc(var(--i)*90ms) cubic-bezier(.3,.6,.4,1) both}
-@keyframes sway{0%{transform:rotate(-13deg)}25%{transform:rotate(9deg)}50%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}100%{transform:none}}
 .hero{padding-top:26px}
 .hero .emb{width:96px;height:96px;margin-bottom:14px}
-/* 입장 화면: 스크롤 없이 한 화면 */
-body.login{height:100dvh;min-height:0;overflow:hidden}
-body.login #app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:env(safe-area-inset-bottom)}
-body.login .hero{padding:0 4px 4px}
-body.login .hero .emb{width:clamp(64px,13dvh,104px);height:auto;aspect-ratio:1;margin-bottom:clamp(8px,2dvh,16px)}
-body.login .card{margin-top:clamp(12px,3dvh,22px);width:100%;box-sizing:border-box}
-@media (max-height:600px){body.login{overflow:auto;height:auto;min-height:100dvh}body.login #app{height:auto;min-height:100dvh}}
-.notes{list-style:none;margin:14px 2px 0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.55;color:var(--muted)}
+/* 입장 화면: 스크롤 없이 한 화면에. 창이 낮을수록 여백과 글자를 줄인다 */
+.login{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin-bottom:-96px;padding:12px 0;display:flex;flex-direction:column;justify-content:center}
+.login .hero{padding:0 4px}
+.login .card{width:100%}
+.login #go{margin-top:18px}
+@media (max-height:600px){
+  .login .hero .emb{width:64px;height:64px;margin-bottom:8px}
+  .login .hero h1{font-size:26px}
+  .login .card{padding:12px 16px}
+  .login label.lab{margin:8px 0 4px}
+  .login .field,.login .seg button{padding-top:10px;padding-bottom:10px}
+  .login #go{margin-top:12px}
+}
+@media (max-height:500px){
+  .login{padding:6px 0}
+  .login .hero .emb{width:44px;height:44px;margin-bottom:4px}
+  .login .hero h1{font-size:22px}
+  .login .card{margin-top:8px;padding:8px 14px 10px}
+  .login label.lab{font-size:13px;margin:5px 0 3px}
+  .login .field,.login .seg button{padding-top:8px;padding-bottom:8px}
+  .login #go{margin-top:10px;padding-top:11px;padding-bottom:11px}
+}
+@media (max-height:520px) and (min-width:560px){   /* 가로로 눕힌 폰: 좌우로 */
+  .login{flex-direction:row;align-items:center;gap:20px}
+  .login .hero,.login .card{flex:1;margin-top:0}
+}
 
 /* 존 목록: 알약 이름표 대신 글 한 줄 */
 .zc .pl{white-space:normal;line-height:1.45}
@@ -491,7 +500,7 @@ body:has(input:focus) .fab{opacity:0;visibility:hidden;transition:opacity .15s e
 .mem button.back{display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.09),transparent 55%),var(--card2)}
 .mem button.back::after{content:"";width:24px;height:29px;background:var(--brass);opacity:.75;clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%)}
 .mem button:not(.back):not(.hit){background:var(--text);color:var(--ink);border-color:transparent}
-@media (max-width:350px){.hero h1{font-size:26px}.bunting i{width:38px;height:47px}.top .ttl{font-size:14.5px}.slots div{width:48px;height:58px}.dial .v,.dial button{width:52px}}
+@media (max-width:350px){.hero h1{font-size:26px}.top .ttl{font-size:14.5px}.slots div{width:48px;height:58px}.dial .v,.dial button{width:52px}}
 .gview{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
 .gview .ghint{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(8,29,24,.78)}
 .pv{position:fixed;inset:0;z-index:80;background:#050F0C;display:flex;flex-direction:column;animation:pvin .2s ease}
@@ -790,7 +799,6 @@ document.addEventListener("keydown", e => {
 function render(){
   document.documentElement.style.setProperty("--z", "#9CCFB9");
   for(const k in H) delete H[k];
-  document.body.classList.remove("login");
   if(!S.player){ setFab(false); return renderLogin(); }
   setFab(view.name !== "final");
   if(view.name === "zone") return renderZone(view.id);
@@ -831,8 +839,8 @@ function topBar(){
 }
 
 function renderLogin(){
-  let group = ""; document.body.classList.add("login");
-  $app.innerHTML = `
+  let group = "";
+  $app.innerHTML = `<div class="login">
     <div class="hero">
       <img class="emb" src="img/logo-seal.png" alt="대전대신고등학교 교표" width="112" height="112">
       <h1 data-act="title">${esc(G.title)}</h1>
@@ -844,9 +852,8 @@ function renderLogin(){
       <input class="field" id="nm" maxlength="10" placeholder="예) 홍길동" autocomplete="off">
       <label class="lab">조</label>
       <div class="seg" id="seg"><button data-g="A">A조</button><button data-g="B">B조</button></div>
-      <div style="height:18px"></div>
       <button class="btn" id="go">입장하기</button>
-    </div>`;
+    </div></div>`;
   $app.querySelectorAll("#seg button").forEach(b => b.onclick = () => { group = b.dataset.g; $app.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); });
   $app.querySelector("#go").onclick = () => {
     const sid = $app.querySelector("#sid").value.trim(), name = $app.querySelector("#nm").value.trim();
@@ -865,7 +872,7 @@ function coopHome(){
   const zs = G.zones.filter(z => z.event); if(!zs.length) return "";
   const n = zs.filter(z => S.pts["coop:"+z.id] !== undefined).length;
   return `<div class="card coophome"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${ic("spark")}내 협동 미션</b><span class="small ${n === zs.length ? "" : "muted"}">${n} / ${zs.length} 성공</span></div>
-    <p class="small muted" style="margin:6px 0 10px;line-height:1.55">협동 스테이션에 가면 거기 있는 친구와 QR로 바로 팀을 만들어요. 하나에 +${SC.coop}점.${coopNeed() ? ` <b>${coopNeed()}개 모두 해야 최종 탈출이에요.</b>` : ""}</p>
+    <p class="small muted" style="margin:6px 0 10px">${coopNeed() ? `${coopNeed()}개 모두 해야 최종 탈출이에요.` : ""}</p>
     <div class="rl">${zs.map(z => { const done = S.pts["coop:"+z.id] !== undefined; return `<button class="rc ${done ? "done" : ""}" data-zone="${esc(z.id)}" style="--ac:${z.color}"><span class="rn">${esc(z.name)}</span><span class="rs">${done ? `${ic("check")}성공` : `${z.event.size === 2 ? "짝 미션" : z.event.size + "인 파티"}`}</span></button>`; }).join("")}</div></div>`;
 }
 async function renderHome(){
@@ -897,7 +904,7 @@ async function renderHome(){
   const all = finalOk(), coopLeft = Math.max(0, coopNeed() - coopDoneN());
   const waitCoop = !all && coopLeft && clearedCount() >= finalN();
   $app.innerHTML = topBar() + `
-    ${all ? `<div class="card" style="border-color:var(--gold)"><b>${ROOMS ? "최종 탈출 성공!" : "모든 존 탈출 완료!"}</b><p class="small muted" style="margin:6px 0 12px">아직 끝이 아니에요. 숨은 코드와 발표 코드를 더 모으면 점수가 올라가요.</p><button class="btn gold" data-act="final">탈출 인증서 보기</button></div>` : ""}
+    ${all ? `<div class="card" style="border-color:var(--gold)"><b>${ROOMS ? "최종 탈출 성공!" : "모든 존 탈출 완료!"}</b><button class="btn gold" style="margin-top:12px" data-act="final">탈출 인증서 보기</button></div>` : ""}
     ${waitCoop ? `<div class="card" style="border-color:var(--gold)"><b>교실은 모두 탈출했어요</b><p class="small muted" style="margin:6px 0 0">아래 협동 미션 ${coopLeft}개를 마치면 최종 탈출이에요.</p></div>` : ""}
     <div class="card mapcard">
       <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
@@ -963,7 +970,7 @@ function renderZone(id){
         <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점!`}</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
       ${posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 ${hidN}/${posters.length}</div>
-        <div class="tx">이 존 포스터 구석에 숨은 코드 스티커를 찾아 '코드 입력'에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점!</div>
+        <div class="tx">이 ${ROOMS ? "반" : "존"} 포스터 구석에 숨은 코드 스티커를 찾아 '코드 입력'에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점!</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="score">내 도감 보기</button></div></div>` : ""}
       ${zoneDone(id) && posters.length && !voted ? `<div class="q side"><div class="no">${ic("vote")}인기 포스터 투표</div><div class="tx">가장 인상 깊었던 포스터에 한 표! +${SC.vote}점</div><div style="margin-top:12px"><button class="btn ghost" data-act="vote">투표하기</button></div></div>` : ""}
     </div>
@@ -1309,8 +1316,7 @@ function openRoom(z, code){
         <div class="clueset">${s.clues.map((c, i) => `<figure class="cluecard"><figcaption>내 단서 ${s.clues.length > 1 ? CIRC[i] : ""}</figcaption><p>${esc(c).replace(/\n/g, "<br>")}</p></figure>`).join("")}</div>
         <ul class="seats compact">${seats}</ul>
         <div class="ans"><input class="field" id="rin" ${s.input === "number" ? 'inputmode="numeric"' : ""} placeholder="${s.input === "number" ? "숫자로 입력" : "정답 입력"}" autocomplete="off" ${wait ? "disabled" : ""}><button class="btn" data-rx="ans" ${wait ? "disabled" : ""}>확인</button></div>
-        <p class="msg ${R.msgBad || wait ? "bad" : ""}" id="rmsg">${esc(R.msg)}${wait ? ` ${Math.ceil(wait / 1000)}초 뒤에 다시 넣을 수 있어요.` : ""}</p>
-        <p class="small muted">팀원 누구든 답을 넣으면 모두에게 똑같이 반영돼요.</p>`)}</div>`;
+        <p class="msg ${R.msgBad || wait ? "bad" : ""}" id="rmsg">${esc(R.msg)}${wait ? ` ${Math.ceil(wait / 1000)}초 뒤에 다시 넣을 수 있어요.` : ""}</p>`)}</div>`;
       const inp = d.querySelector("#rin"); if(inp) inp.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); send(); } };
       if(wait){ clearTimeout(R.timer); R.timer = setTimeout(draw, Math.min(wait, 1000)); }
       return;
@@ -1394,10 +1400,10 @@ function openSwap(z){
       <p class="roomcode">내 조각 <b>${CIRC[su.piece]}</b></p>
       <ul class="seats">${e.pieces.map((p, i) => `<li class="seat ${st.pieces[i] != null ? "on" : ""} ${i === su.piece ? "me" : ""}"><span class="sn">${CIRC[i]}</span><span>${st.pieces[i] != null ? esc(p) : "아직 없음"}</span></li>`).join("")}</ul>
       <button class="btn" id="sscan">친구 QR 찍기 (${have}/${e.size})</button>
-      <p class="small muted" style="margin-top:12px">카메라가 안 되면 존 화면에서 조각을 직접 이어 붙여 입력해도 돼요.</p></div>`;
+      <p class="small muted" style="margin-top:12px">카메라가 안 되면 ${ROOMS ? "교실" : "존"} 화면에서 조각을 직접 이어 붙여 입력해도 돼요.</p></div>`;
     d.querySelector("#sx").onclick = () => { d.remove(); render(); };
     d.querySelector("#sscan").onclick = () => openScanner(res => {
-      if(!res || res.z.id !== z.id) return toast(res ? `${res.z.name} QR이에요. 같은 존 친구 QR을 찍어 주세요` : "방탈출 팀 QR이 아니에요");
+      if(!res || res.z.id !== z.id) return toast(res ? `${res.z.name} QR이에요. 같은 ${ROOMS ? "교실" : "존"} 친구 QR을 찍어 주세요` : "방탈출 팀 QR이 아니에요");
       if(res.piece == null) return toast("조각이 없는 QR이에요");
       if(st.pieces[res.piece] != null){ toast(`${CIRC[res.piece]} 조각은 이미 있어요`); return draw(); }
       st.pieces[res.piece] = e.pieces[res.piece]; save(); buzz(40);
@@ -1450,7 +1456,7 @@ async function openScanner(onResult){
 function scanToJoin(fromZone){
   openScanner(res => {
     if(res.typed){ return openRoom(fromZone, res.room); }
-    if(fromZone && res.z.id !== fromZone.id) toast(`${res.z.name} 팀 QR이라 그 존으로 이동해요`);
+    if(fromZone && res.z.id !== fromZone.id) toast(`${res.z.name} 팀 QR이라 그 ${ROOMS ? "교실로" : "존으로"} 이동해요`);
     joinFrom(res);
   });
 }
@@ -1481,7 +1487,7 @@ addEventListener("hashchange", handleHash);
 /* ---------- 투표 ---------- */
 function openVote(id, after){
   const z = zoneById(id);
-  sheet(`<h3>${ic("vote")}${esc(z.name)} 인기 포스터</h3><p class="small muted" style="margin:6px 0 0">가장 인상 깊었던 포스터를 하나 골라 주세요. 존마다 한 번만 할 수 있어요.</p>
+  sheet(`<h3>${ic("vote")}${esc(z.name)} 인기 포스터</h3><p class="small muted" style="margin:6px 0 0">가장 인상 깊었던 포스터를 하나 골라 주세요. ${ROOMS ? "반" : "존"}마다 한 번만 할 수 있어요.</p>
     <div class="vote">${z.posters.map((p,i) => `<label><input type="radio" name="vt" value="${i}">${esc(p.name)}</label>`).join("")}</div>
     <button class="btn" id="vok" style="margin-top:14px">투표하기</button><button class="btn ghost" data-close style="margin-top:8px">나중에</button>`, el => {
     el.querySelector("#vok").onclick = () => {
@@ -1676,7 +1682,7 @@ function openMini(id){
 /* ---------- 점수 · 도감 ---------- */
 function renderScore(){
   const rows = [
-    ["존 탈출", sumBy("zone:") + sumBy("all")],
+    [ROOMS ? "교실 탈출" : "존 탈출", sumBy("zone:") + sumBy("all")],
     ["돌발 미션", sumBy("sur:")],
     ["숨은 코드", sumBy("hid:") + sumBy("set:")],
     ["발표 코드", sumBy("talk:")],
@@ -1707,15 +1713,15 @@ function renderFinal(){
   $app.innerHTML = topBar() + `<div class="narrow">
     <div class="cert">
       <img class="emb" src="img/logo-seal.png" alt="" width="72" height="72">
-      <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>${flags("big")}
+      <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>${ROOMS ? "" : flags("big")}
       <div class="who">${esc(S.player.sid)} ${esc(S.player.name)}</div>
-      <div class="muted" style="margin-top:4px">${esc(S.player.group)}조, 5개 존 모두 탈출, ${fmtSec(sec)}</div>
+      <div class="muted" style="margin-top:4px">${esc(S.player.group)}조, ${ROOMS ? `교실 ${finalN()}곳 모두 탈출${coopNeed() ? `, 협동 미션 ${coopNeed()}개 성공` : ""}` : "5개 존 모두 탈출"}, ${fmtSec(sec)}</div>
       <div style="font-size:40px;font-weight:800;color:#8A6A1C;margin-top:10px">${total()}점</div>
       <div class="muted small" style="margin-top:10px">인증 코드</div>
       <div class="code">${verifyCode("ALL")}</div>
       <div class="muted small" style="margin-top:8px">${S.allAt ? new Date(S.allAt).toLocaleString("ko-KR") : ""}</div>
     </div>
-    <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요. 인증 코드는 기록 시트의 코드와 같아야 해요.<br>숨은 코드나 발표 코드를 더 모으면 점수는 계속 올라가요!</p>
+    <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요.</p>
     <button class="btn ghost" data-act="score">내 도감 보기</button><div style="height:8px"></div>
     <button class="btn ghost" data-act="home">지도로 돌아가기</button></div>`;
 }
