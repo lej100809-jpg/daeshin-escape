@@ -60,7 +60,7 @@
     const a = (G.zones || []).find(z => z.id === r.area) || {};
     const mine = x => x && x.room === r.id;
     return {
-      id: r.id, area: a.id, name: r.name || r.id, place: r.place || a.name || "", color: r.color || a.color, story: r.story || a.story || "",
+      id: r.id, area: a.id, name: r.name || r.id, place: r.place || a.name || "", color: r.color || a.color, story: r.story || "",
       lock: r.lock || a.lock, pick: 999,
       pool: (a.pool || []).filter(q => mine(q) || (!q.room && isExample(q))),
       posters: (a.posters || []).filter(mine), booths: (a.booths || []).filter(mine),

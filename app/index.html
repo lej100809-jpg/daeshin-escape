@@ -381,10 +381,12 @@ body:has(.pv) .fab{opacity:0;pointer-events:none}
 .rc.done{opacity:.72}
 .rc.done .rs{color:var(--good)}
 .gcat{margin-top:14px}
-.gch{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
-.gch i{width:8px;height:16px;border-radius:2px;background:var(--cat,#9CCFB9)}
-.gch span{font-weight:500;color:var(--muted)}
-.gcat[data-cat=club]{--cat:#9CCFB9}.gcat[data-cat=contest]{--cat:#E0B25A}.gcat[data-cat=class]{--cat:#8FB4E8}.gcat[data-cat=personal]{--cat:#D99AB8}
+/* 분류 색 = 포스터 양식의 주색 (동아리 보라 · 외부대회 주황 · 학급 특색 초록 · 개인 탐구 파랑). 어두운 바탕이라 글자색이 아니라 흰 글자 띠로 씀 */
+.gch{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:999px;font-size:13.5px;font-weight:700;color:#fff;background:var(--cat,#2F5E50)}
+.gch i{display:none}
+.gch span{font-weight:600;opacity:.8}
+.gcat[data-cat=club]{--cat:#6A3DB8}.gcat[data-cat=contest]{--cat:#C75C00}.gcat[data-cat=class]{--cat:#2E7D32}.gcat[data-cat=personal]{--cat:#1F5FAD}
+.gcat .gp{border-top:3px solid var(--cat,var(--line))}
 .gcat .gl{margin-top:8px}
 .guide .gp{position:relative}
 .guide .gp.seen img{opacity:.75}
