@@ -1,0 +1,18 @@
+{
+  "name": "daeshin-escape-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "db:local": "wrangler d1 execute daeshin-escape --local --file schema.sql",
+    "db:remote": "wrangler d1 execute daeshin-escape --remote --file schema.sql",
+    "deploy": "wrangler deploy",
+    "test": "node test/coop.test.mjs",
+    "load": "node test/load.mjs",
+    "dev:local": "node -e \"const fs=require('fs');fs.writeFileSync('wrangler.local.toml',fs.readFileSync('wrangler.toml','utf8').replace(/\\\\[ai\\\\][^\\\\[]*/,''))\" && wrangler dev -c wrangler.local.toml --port 8787",
+    "test:posters": "cd .. && python3 tests/e2e_posters.py"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

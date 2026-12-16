@@ -16,8 +16,8 @@
  */
 
 const ZONE_NAMES = ["1학년존", "2학년존", "독서&통계 전시관", "동아리존", "외부대회존"];
-const TYPE_NAMES = { zone: "존 탈출", ALL: "최종 탈출", surprise: "돌발 미션", hidden: "숨은 코드", hiddenSet: "코드 완성 보너스", talk: "발표 코드", vote: "투표", mini: "미니게임" };
-const HEAD = ["받은 시각", "종류", "학번", "이름", "조", "존", "내용", "얻은 점수", "총점", "걸린 시간(초)", "인증 코드", "비고", "폰 시각"];
+const TYPE_NAMES = { coop: "협동 미션", zone: "존 탈출", ALL: "최종 탈출", surprise: "돌발 미션", hidden: "숨은 코드", hiddenSet: "코드 완성 보너스", talk: "발표 코드", vote: "투표", mini: "미니게임" };
+const HEAD = ["받은 시각", "종류", "학번", "이름", "조", "존", "내용", "얻은 점수", "총점", "걸린 시간(초)", "인증 코드", "비고", "폰 시각", "협동 서명"];
 
 function doPost(e) {
   let list;
@@ -28,10 +28,11 @@ function doPost(e) {
     return ContentService.createTextOutput("bad json");
   }
   const now = new Date();
-  const rows = list.slice(0, 50).map(d => [
-    now, TYPE_NAMES[d.type] || d.type, String(d.sid || ""), d.name || "", d.group || "",
+  // 게임 서버(Cloudflare)가 1분마다 최대 1500개씩 한 번에 보냅니다. (예전 방식: 학생 폰이 직접 25개씩)
+  const rows = list.slice(0, 2000).map(d => [
+    d.recvAt ? new Date(d.recvAt) : now, TYPE_NAMES[d.type] || d.type, String(d.sid || ""), d.name || "", d.group || "",
     d.zoneName || "", d.item || "", Number(d.pts) || 0, Number(d.total) || 0,
-    d.sec === undefined ? "" : Number(d.sec) || 0, d.code || "", d.manual ? "수동" : "", d.at || "",
+    d.sec == null ? "" : Number(d.sec) || 0, d.code || "", d.manual ? "수동" : "", d.at || "", d.proof || "",
   ]);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);

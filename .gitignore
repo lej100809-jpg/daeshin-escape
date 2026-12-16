@@ -4,3 +4,8 @@ tools/posters/out/
 tools/posters/node_modules/
 __pycache__/
 .DS_Store
+server/node_modules/
+server/.dev.vars
+server/.wrangler/
+tests/posts.log
+server/wrangler.local.toml

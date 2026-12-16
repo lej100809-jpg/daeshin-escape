@@ -1,0 +1,4 @@
+jsQR.min.js     — jsQR 1.4 (https://github.com/cozmo/jsQR), Apache License 2.0. esbuild 로 줄임.
+qrcode.min.js   — qrcode-generator (https://github.com/kazuhikoarase/qrcode-generator), MIT License, Copyright (c) 2009 Kazuhiko Arase. esbuild 로 줄임.
+
+pdf.js 4.10.38 (pdfjs-dist) — Apache-2.0, Mozilla. 관리자 화면(admin.html)에서 PDF 포스터 첫 쪽을 그림으로 바꿀 때만 불러옵니다. 학생 게임은 쓰지 않습니다.

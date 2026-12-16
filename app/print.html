@@ -58,6 +58,7 @@ tr{break-inside:avoid}
 </div>
 <div class="wrap" id="out"><div style="max-width:320px;margin:30px auto;text-align:center"><p style="font-weight:600">선생님 메뉴 비밀번호를 넣어 주세요</p><input id="pin" type="password" inputmode="numeric" style="font-size:18px;padding:12px;border-radius:10px;border:1.5px solid #CBD2DC;width:100%;font-family:inherit"><button id="pinok" style="margin-top:10px;width:100%;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#FACC15;font-family:inherit;cursor:pointer">열기</button><p id="pinmsg" style="color:#c00;font-size:13px"></p></div></div>
 <script src="questions.js"></script>
+<script src="content.js"></script>
 <script>
 {
 const G = window.GAME;
@@ -67,17 +68,17 @@ const LK = { word:"낱말", arrow:"방향", color:"색깔", symbol:"기호", dia
 const ans = q => q.type === "order" ? q.items.join(" → ") : (q.answer || []).join(" / ");
 const head = z => `<h2><span class="dot" style="background:${esc(z.color)}"></span>${esc(z.name)} <span style="font-size:11pt;color:#666;font-weight:400">· ${esc(z.place)}</span></h2>`;
 
-const stk = `<section class="pg" data-sec="stk"><h1>🔍 숨은 코드 스티커</h1>
+const stk = () => `<section class="pg" data-sec="stk"><h1>🔍 숨은 코드 스티커</h1>
   <p class="note">점선대로 잘라 포스터 구석(오른쪽 아래 등)에 붙이세요. 이름이 적힌 포스터에 붙여야 도감과 투표가 맞게 나옵니다.</p>
   ${G.zones.filter(z => (z.posters||[]).length).map(z => `<div class="zone">${head(z)}<div class="stk">${z.posters.map(p => `<div><span class="l">🔍 숨은 코드</span><span class="c">${esc(p.code)}</span><span class="n">${esc(p.name)}</span></div>`).join("")}</div></div>`).join("")}
 </section>`;
 
-const bth = `<section class="pg" data-sec="bth"><h1>🎤 발표 코드 카드 (부스 학생용)</h1>
+const bth = () => `<section class="pg" data-sec="bth"><h1>🎤 발표 코드 카드 (부스 학생용)</h1>
   <p class="note">부스를 맡은 학생에게 나눠 주세요. 관람 학생에게 보이지 않게 두고, 설명을 끝까지 들은 친구에게만 말로 알려 줍니다.</p>
   ${G.zones.filter(z => (z.booths||[]).length).map(z => `<div class="zone">${head(z)}<div class="bth">${z.booths.map(b => `<div><span class="l">🎤 발표 코드</span><span class="n">${esc(b.name)}</span><span class="c">${esc(b.code)}</span><span class="t">설명을 끝까지 들은 친구에게만 알려 주세요.<br>화면을 보여 주거나 사진 찍게 하지 마세요.</span></div>`).join("")}</div></div>`).join("")}
 </section>`;
 
-const ansSec = `<section class="pg" data-sec="ans"><h1>📋 교사용 정답표 · 코드 목록</h1>
+const ansSec = () => `<section class="pg" data-sec="ans"><h1>📋 교사용 정답표 · 코드 목록</h1>
   <p class="note">학생에게 보이지 않게 보관하세요. 선생님 메뉴는 게임 제목을 빠르게 5번 누르면 열려요.</p>
   ${G.zones.map(z => `<div class="zone">${head(z)}
     <p class="note">자물쇠: ${esc(LK[z.lock && z.lock.type] || "숫자 다이얼")} · 학생마다 존 문제 ${z.pick}개 무작위${z.event ? ` + 팀 미션(${z.event.size}명)` : ""} · 자물쇠 답은 학생마다 다름</p>
@@ -93,7 +94,15 @@ const ansSec = `<section class="pg" data-sec="ans"><h1>📋 교사용 정답표 
   </div>`).join("")}
 </section>`;
 
-const show = () => { document.getElementById("out").innerHTML = stk + bth + ansSec; firstPage(); };
+// 관리자 화면에서 올린 포스터(숨은 코드·퀴즈)도 함께 인쇄
+const show = async () => {
+  const srv = String(G.serverUrl || "").replace(/\/+$/, ""), GC = window.GAME_CONTENT;
+  let c = null;
+  if(srv) try{ c = await fetch(`${srv}/api/content`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null); }catch(e){}
+  if(!c) try{ c = JSON.parse(localStorage.getItem(GC.cacheKey)); }catch(e){}
+  if(c) G.zones = GC.apply(G.zones, c);
+  document.getElementById("out").innerHTML = stk() + bth() + ansSec(); firstPage();
+};
 const tryPin = () => { if(document.getElementById("pin").value === String(G.adminPin)) show(); else document.getElementById("pinmsg").textContent = "비밀번호가 달라요"; };
 document.getElementById("pinok").onclick = tryPin;
 document.getElementById("pin").onkeydown = e => { if(e.key === "Enter") tryPin(); };

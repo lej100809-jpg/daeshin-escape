@@ -1,0 +1,32 @@
+# 대신고 방탈출 — 협동 방 + 기록 서버 (Cloudflare Workers)
+# 배포: npx wrangler deploy   (처음 한 번은 README 의 "서버 배포" 순서대로)
+name = "daeshin-escape"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daeshin-escape"
+database_id = "00000000-0000-0000-0000-000000000000"   # npx wrangler d1 create daeshin-escape 결과의 id 로 바꾸기
+
+[ai]
+binding = "AI"            # 포스터 읽기용 Cloudflare Workers AI (무료 한도: 하루 1만 뉴런 ≈ 포스터 70장)
+
+[triggers]
+crons = ["* * * * *"]   # 1분마다 구글 시트로 기록 복사
+
+[vars]
+ALLOW_ORIGIN = "*"
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"   # 사진을 읽는 오픈 모델. 막히면 "@cf/meta/llama-4-scout-17b-16e-instruct"        # 배포 후 게임 주소(https://xxx.pages.dev)로 좁히면 더 안전
+# 비밀값은 wrangler secret put 으로 넣습니다 (파일에 쓰지 않음):
+#   SIGN_KEY   협동 미션 성공 서명용 아무 긴 글자
+#   ADMIN_PIN  운영 대시보드 비밀번호
+#   SHEET_URL  apps-script.gs 웹 앱 URL (비우면 시트 복사 안 함)
