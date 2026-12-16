@@ -93,7 +93,7 @@ button.chip{cursor:pointer}
 .pillrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .lockname{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
 .guide .gl{display:flex;gap:10px;overflow-x:auto;margin:12px -4px 0;padding:0 4px 6px;scroll-snap-type:x mandatory}
-.guide .gp{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.guide .gp{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
 .guide .gp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#081D18}
 .guide .gt{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .guide .gm{font-size:12px;color:var(--muted)}
@@ -356,6 +356,18 @@ input.field:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 4px rgba(156,
 body:has(#ov) .fab,body:has(.full) .fab,body:has(.mg) .fab{opacity:0;pointer-events:none;transform:scale(.8)}
 .fab{transition:transform .6s var(--spring),opacity .2s ease,box-shadow .3s ease}
 .btn.ghost::before{display:none}
+.gview{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.gview .ghint{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(8,29,24,.78)}
+.pv{position:fixed;inset:0;z-index:80;background:#050F0C;display:flex;flex-direction:column;animation:pvin .2s ease}
+.pv.out{opacity:0;transition:opacity .2s ease}
+@keyframes pvin{from{opacity:0}}
+.pvstage{flex:1;overflow:hidden;touch-action:none;display:grid;place-items:center;padding:8px}
+.pvstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-select:none}
+.pvbar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0B2620;border-top:1px solid var(--line)}
+.pvt{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvx{flex:none;width:auto;padding:10px 18px}
+.pvload{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted);background:rgba(16,54,45,.9)}
+body:has(.pv) .fab{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -924,22 +936,55 @@ async function fetchContent(){
     if(S.player && !busy() && (view.name === "home" || view.name === "score" || (view.name === "zone" && !(S.zones[view.id] && S.zones[view.id].enteredAt)))) render();
   }catch(e){}
 }
-function thumbUrl(id){ return `${SERVER}/api/poster/${id}/thumb`; }
+function thumbUrl(id, big){ return `${SERVER}/api/poster/${id}/${big ? "view" : "thumb"}`; }
 function guideCard(z){
   const g = z.guide || [];
   if(!g.length) return "";
-  return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 존의 포스터</b><span class="small muted">${g.length}개 · 눌러서 읽기</span></div>
+  return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 존의 포스터</b><span class="small muted">${g.length}개, 눌러서 크게 보기</span></div>
     <div class="gl">${g.map((p, i) => `<button class="gp" data-act="guide" data-i="${i}">
       ${SERVER ? `<img src="${esc(thumbUrl(p.id))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<span class="gt">${esc(p.title)}</span>${p.team ? `<span class="gm">${esc(p.team)}</span>` : ""}</button>`).join("")}</div>
     <p class="small muted" style="margin:10px 0 0">문제의 답은 포스터 실물에 있어요. 존을 돌며 직접 찾아보세요.</p></div>`;
 }
 function openGuide(z, i){
   const p = (z.guide || [])[i]; if(!p) return;
-  sheet(`${SERVER ? `<img class="gimg" src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" onerror="this.remove()">` : ""}
+  sheet(`${SERVER ? `<button class="gview" data-zoom aria-label="${esc(p.title)} 포스터 크게 보기"><img class="gimg" src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" onerror="this.closest('.gview').remove()"><span class="ghint">${ic("search")}크게 보기</span></button>` : ""}
     <h3 style="margin-top:14px">${esc(p.title)}</h3>${p.team ? `<div class="small muted">${esc(p.team)}</div>` : ""}
     ${p.summary ? `<p style="line-height:1.65;margin:12px 0 0">${esc(p.summary)}</p>` : ""}
     ${p.points.length ? `<ul class="gpts">${p.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <button class="btn ghost" data-close style="margin-top:16px;width:100%">닫기</button>`);
+    <button class="btn ghost" data-close style="margin-top:16px;width:100%">닫기</button>`, ov => {
+      const im = ov.querySelector(".gimg"); if(!im) return;
+      // 큰 사진을 미리 받아 두었다가 다 받으면 바꿔 끼움 (LTE에서 처음엔 작은 사진이 바로 보임)
+      const big = new Image(); big.onload = () => { im.src = big.src; }; big.src = thumbUrl(p.id, true);
+      ov.querySelector("[data-zoom]").addEventListener("click", () => posterViewer(p));
+    });
+}
+// 포스터 전체 화면: 두 손가락으로 확대, 끌어서 이동, 두 번 눌러 확대/원래대로
+function posterViewer(p){
+  const v = document.createElement("div"); v.className = "pv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", `${p.title} 포스터`);
+  v.innerHTML = `<div class="pvstage"><img src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" draggable="false"></div>
+    <div class="pvbar"><span class="pvt">${esc(p.title)}</span><button class="btn ghost pvx" aria-label="닫기">닫기</button></div>
+    <div class="pvload">큰 사진 받는 중</div>`;
+  document.body.appendChild(v);
+  const st = v.querySelector(".pvstage"), im = st.querySelector("img"), ld = v.querySelector(".pvload");
+  const big = new Image(); big.onload = () => { im.src = big.src; ld.remove(); }; big.onerror = () => ld.remove(); big.src = thumbUrl(p.id, true);
+  let k = 1, x = 0, y = 0; const pts = new Map(); let pinch = null, last = 0;
+  const clamp = () => { k = Math.min(5, Math.max(1, k)); const r = st.getBoundingClientRect(), mx = Math.max(0, (im.offsetWidth*k - r.width)/2), my = Math.max(0, (im.offsetHeight*k - r.height)/2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); };
+  const draw = (anim) => { clamp(); im.style.transition = anim ? "transform .35s var(--spring)" : "none"; im.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+  const zoomAt = (cx, cy, nk) => { const r = st.getBoundingClientRect(), ox = cx - r.left - r.width/2, oy = cy - r.top - r.height/2; x = ox - (ox - x) * nk / k; y = oy - (oy - y) * nk / k; k = nk; };
+  st.addEventListener("pointerdown", e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2){ const [a,b] = [...pts.values()]; pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), k }; }
+    else if(pts.size === 1){ const now = Date.now(); if(now - last < 300){ if(k > 1.2){ k = 1; x = y = 0; } else zoomAt(e.clientX, e.clientY, 2.5); draw(true); last = 0; } else last = now; } });
+  st.addEventListener("pointermove", e => { const o = pts.get(e.pointerId); if(!o) return; const n = {x:e.clientX, y:e.clientY}; pts.set(e.pointerId, n);
+    if(pts.size === 2 && pinch){ const [a,b] = [...pts.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y); zoomAt((a.x+b.x)/2, (a.y+b.y)/2, Math.min(5, Math.max(1, pinch.k * d / pinch.d))); draw(); }
+    else if(pts.size === 1 && k > 1){ x += n.x - o.x; y += n.y - o.y; draw(); } });
+  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; };
+  st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  st.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, k * (e.deltaY < 0 ? 1.15 : 1/1.15)); draw(); }, { passive: false });
+  const close = () => { document.removeEventListener("keydown", key); v.classList.add("out"); setTimeout(() => v.remove(), 200); };
+  const key = e => { if(e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  v.querySelector(".pvx").addEventListener("click", close);
+  v.querySelector(".pvx").focus();
 }
 const enc = s => btoa(unescape(encodeURIComponent([...String(s)].reverse().join("")))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 const dec = s => { try{ return [...decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/"))))].reverse().join(""); }catch(e){ return null; } };

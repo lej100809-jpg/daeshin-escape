@@ -136,6 +136,7 @@ async function setMeta(env, k, v) { await env.DB.prepare(`INSERT INTO meta(k,v) 
 async function bump(env) { await setMeta(env, "contentVersion", Date.now().toString(36)); }
 export async function isLocked(env) { return (await getMeta(env, "locked")) === "1"; }
 
+const COLS = "id, zone, status, title, team, summary, points, quizzes, code, unreadable, file, sort, error, created_at, updated_at"; // 사진(thumb·view)은 빼고 읽음
 const row2poster = r => ({
   id: r.id, zone: r.zone, status: r.status, title: r.title, team: r.team, summary: r.summary,
   points: JSON.parse(r.points || "[]"), quizzes: JSON.parse(r.quizzes || "[]"), code: r.code,
@@ -149,23 +150,23 @@ export async function adminPosters(req, env, url, json) {
   const guard = () => locked ? json({ error: "잠겨 있어요. 잠금을 풀어야 바꿀 수 있어요." }, 423) : null;
 
   if (p === "/api/admin/posters" && req.method === "GET") {
-    const rows = (await env.DB.prepare(`SELECT * FROM posters ORDER BY zone, sort, id`).all()).results;
+    const rows = (await env.DB.prepare(`SELECT ${COLS} FROM posters ORDER BY zone, sort, id`).all()).results;
     return json({ locked, version: await getMeta(env, "contentVersion"), ai: env.AI_PROVIDER || "workers-ai", model: env.AI_MODEL || "@cf/google/gemma-4-26b-a4b-it", posters: rows.map(row2poster) });
   }
   if (p === "/api/admin/lock" && req.method === "POST") {
     const { locked: want } = await req.json().catch(() => ({}));
     await setMeta(env, "locked", want ? "1" : "0"); return json({ locked: !!want });
   }
-  // 새 포스터: { zone, image (긴 변 1600 JPEG base64), thumb (긴 변 720 JPEG base64), file }
+  // 새 포스터: { zone, image (긴 변 1600, AI용, 저장 안 함), view (긴 변 1400, 학생이 확대해서 읽는 용), thumb (긴 변 600), file }
   if (p === "/api/admin/posters" && req.method === "POST") {
     const g = guard(); if (g) return g;
     const b = await req.json().catch(() => null);
     if (!b || !ZONES[b.zone] || !b.image || !b.thumb) return json({ error: "존과 포스터 사진이 필요해요" }, 400);
-    if (b.thumb.length > 700000 || b.image.length > 4_000_000) return json({ error: "사진이 너무 커요" }, 413);
+    if (b.thumb.length > 700000 || b.image.length > 4_000_000 || (b.view && b.view.length > 1_900_000)) return json({ error: "사진이 너무 커요" }, 413);
     const code = await newCode(env), now = new Date().toISOString();
-    const { meta } = await env.DB.prepare(`INSERT INTO posters (zone, status, title, team, summary, points, quizzes, code, unreadable, file, thumb, sort, created_at, updated_at)
-      VALUES (?1,'analyzing','','','','[]','[]',?2,0,?3,?4,(SELECT COALESCE(MAX(sort),0)+1 FROM posters WHERE zone=?1),?5,?5)`)
-      .bind(b.zone, code, clip(b.file, 120), b.thumb, now).run();
+    const { meta } = await env.DB.prepare(`INSERT INTO posters (zone, status, title, team, summary, points, quizzes, code, unreadable, file, thumb, view, sort, created_at, updated_at)
+      VALUES (?1,'analyzing','','','','[]','[]',?2,0,?3,?4,?6,(SELECT COALESCE(MAX(sort),0)+1 FROM posters WHERE zone=?1),?5,?5)`)
+      .bind(b.zone, code, clip(b.file, 120), b.thumb, now, b.view || null).run();
     const id = meta.last_row_id;
     return json(await analyze(env, id, b.zone, b.image));
   }
@@ -173,7 +174,7 @@ export async function adminPosters(req, env, url, json) {
   if (m) {
     const id = +m[1];
     if (m[2] === "/thumb") return thumb(env, id, true);
-    const r = await env.DB.prepare(`SELECT * FROM posters WHERE id=?1`).bind(id).first();
+    const r = await env.DB.prepare(`SELECT ${COLS} FROM posters WHERE id=?1`).bind(id).first();
     if (!r) return json({ error: "없는 포스터예요" }, 404);
     const g = guard(); if (g) return g;
     if (m[2] && req.method === "POST") {
@@ -191,7 +192,7 @@ export async function adminPosters(req, env, url, json) {
       await env.DB.prepare(`UPDATE posters SET status=?2, title=?3, team=?4, summary=?5, points=?6, quizzes=?7, code=?8, sort=?9, updated_at=?10 WHERE id=?1`)
         .bind(id, status, d.title, d.team, d.summary, JSON.stringify(d.points), JSON.stringify(d.quizzes), code, Number.isFinite(+b.sort) ? +b.sort : r.sort, new Date().toISOString()).run();
       await bump(env);
-      return json(row2poster(await env.DB.prepare(`SELECT * FROM posters WHERE id=?1`).bind(id).first()));
+      return json(row2poster(await env.DB.prepare(`SELECT ${COLS} FROM posters WHERE id=?1`).bind(id).first()));
     }
     if (req.method === "DELETE") { await env.DB.prepare(`DELETE FROM posters WHERE id=?1`).bind(id).run(); await bump(env); return json({ ok: true }); }
   }
@@ -208,7 +209,7 @@ async function analyze(env, id, zone, imageB64) {
   const d = cleanDraft(draft);
   await env.DB.prepare(`UPDATE posters SET status='draft', title=?2, team=?3, summary=?4, points=?5, quizzes=?6, unreadable=?7, error=?8, updated_at=?9 WHERE id=?1`)
     .bind(id, d.title, d.team, d.summary, JSON.stringify(d.points), JSON.stringify(d.quizzes), d.unreadable ? 1 : 0, error, new Date().toISOString()).run();
-  return row2poster(await env.DB.prepare(`SELECT * FROM posters WHERE id=?1`).bind(id).first());
+  return row2poster(await env.DB.prepare(`SELECT ${COLS} FROM posters WHERE id=?1`).bind(id).first());
 }
 
 /* ---------- 게임용 (공개) ---------- */
@@ -218,9 +219,10 @@ export async function publicContent(env, json) {
   for (const r of rows) (zones[r.zone] ||= []).push({ id: r.id, title: r.title, team: r.team, summary: r.summary, points: JSON.parse(r.points), quizzes: JSON.parse(r.quizzes), code: r.code, v: r.updated_at });
   return json({ version: (await getMeta(env, "contentVersion")) || "0", locked: await isLocked(env), zones }, 200, { "Cache-Control": "public, max-age=30" });
 }
-export async function thumb(env, id, any = false) {
-  const r = await env.DB.prepare(`SELECT thumb FROM posters WHERE id=?1 ${any ? "" : "AND status='published'"}`).bind(id).first();
+export async function thumb(env, id, any = false, big = false) {
+  const r = await env.DB.prepare(`SELECT thumb, view FROM posters WHERE id=?1 ${any ? "" : "AND status='published'"}`).bind(id).first();
   if (!r) return new Response("not found", { status: 404 });
-  const bin = Uint8Array.from(atob(r.thumb), c => c.charCodeAt(0));
-  return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": any ? "private, no-cache" : "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
+  const b64 = (big && r.view) || r.thumb; // 예전에 올린 포스터는 큰 사진이 없어서 미리보기로 대신함
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": any ? "private, no-cache" : "public, max-age=604800, immutable", "Access-Control-Allow-Origin": "*" } });
 }

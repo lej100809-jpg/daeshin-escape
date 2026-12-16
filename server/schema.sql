@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS posters (
   quizzes    TEXT NOT NULL DEFAULT '[]',      -- JSON 배열 (questions.js 문제 형식)
   code       TEXT,                            -- 포스터에 붙일 숨은 코드
   unreadable INTEGER NOT NULL DEFAULT 0,
-  file TEXT, thumb TEXT,                      -- thumb: 미리보기 JPEG base64
+  file TEXT, thumb TEXT,                      -- thumb: 미리보기 JPEG base64 (긴 변 600)
+  view TEXT,                                  -- view: 학생이 확대해 읽는 사진 (긴 변 1400)
   sort INTEGER NOT NULL DEFAULT 0,
   error TEXT,
   created_at TEXT, updated_at TEXT

@@ -235,7 +235,7 @@ const Posters = (() => {
     return false;
   }
 
-  /* ---------- 사진 준비: 긴 변 1600px(AI용) + 600px(학생 폰 미리보기, LTE 고려) ---------- */
+  /* ---------- 사진 준비: 긴 변 1600px(AI용) + 1400px(학생이 확대해 읽기) + 600px(목록 미리보기, LTE 고려) ---------- */
   async function toBitmap(f){
     if(f.type === "application/pdf" || /\.pdf$/i.test(f.name)){
       const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
@@ -256,7 +256,7 @@ const Posters = (() => {
     const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(src, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", q).split(",")[1];
   }
-  async function prepare(f){ const bm = await toBitmap(f); return { image: jpeg(bm, 1600, .85), thumb: jpeg(bm, 600, .72) }; }
+  async function prepare(f){ const bm = await toBitmap(f); return { image: jpeg(bm, 1600, .85), view: jpeg(bm, 1400, .8), thumb: jpeg(bm, 600, .72) }; }
 
   let running = false;
   function addFiles(files){
@@ -275,7 +275,7 @@ const Posters = (() => {
         x.state = "사진 줄이는 중"; drawQueue();
         const img = await prepare(x.f);
         x.state = "AI가 읽고 퀴즈 만드는 중 (20~40초)"; drawQueue();
-        const p = await api("/api/admin/posters", { method:"POST", body: JSON.stringify({ zone: x.zone, file: x.f.name, image: img.image, thumb: img.thumb }) });
+        const p = await api("/api/admin/posters", { method:"POST", body: JSON.stringify({ zone: x.zone, file: x.f.name, image: img.image, view: img.view, thumb: img.thumb }) });
         images[p.id] = img.image;
         queue.splice(queue.indexOf(x), 1);
         data.posters.push(p);
