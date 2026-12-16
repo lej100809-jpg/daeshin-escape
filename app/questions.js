@@ -52,9 +52,10 @@ window.GAME = {
   //  - 포스터와 문제는 관리자 화면에서 포스터를 올릴 때 반과 분류(동아리·외부대회·학급 특색 사업·개인 탐구)를 골라 넣어요.
   totalQuestions: 100,   // 학생 한 명이 푸는 문제 수 (행사 시간에 맞춰 줄이세요. 한 문제 1분 + 이동 시간)
   // 협동 스테이션: 존의 협동 미션(event)을 하는 교실. 모든 학생이 같은 곳에 오니 그 자리에서 짝을 찾기 쉬워요.
-  //  학생마다 coopPerStudent 곳이 꼭 배정돼요 (탈출에 필수는 아니고 보너스 점수). 협동 문제는 server/src/coop.js 에 존 id 로 있어요.
+  //  학생마다 coopPerStudent 곳이 배정돼요. coopRequired: true 면 그 협동 미션을 모두 해야 최종 탈출 (한 곳에 +점수는 그대로). 협동 문제는 server/src/coop.js 에 존 id 로 있어요.
   coopStations: { g2: "2-5", club: "프로젝트 2실", contest: "프로젝트 1실" },
   coopPerStudent: 3,
+  coopRequired: true,    // 배정된 협동 미션을 모두 해야 최종 탈출
   finalRooms: 0,         // 이만큼 교실을 탈출하면 '최종 탈출'. 0 = 문제가 배정된 모든 교실
   rooms: [
     ...["1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10"].map(id => ({ id, name: id + "반", area: "g1" })),

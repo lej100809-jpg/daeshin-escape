@@ -7,7 +7,8 @@
   2) 학생 접속 → 문제가 totalQuestions(또는 은행 크기)만큼, 교실마다 고르게(차이 1 이하) 배정됨
   3) 교실 화면: 포스터가 분류별로 나뉘어 보이고, 다 보기 전에는 문제가 잠겨 있음
   4) 포스터를 다 보면 문제가 열리고, 다 풀어 자물쇠를 열면 그 교실 탈출
-  5) 학생에게 가는 /api/content 에는 정답·코드가 글자 그대로 없음 (관리자 PIN 이 있을 때만 그대로)
+  5) 협동 미션 3개가 필수: 교실을 다 탈출해도 협동 3개 전에는 최종 탈출이 아님 (finalRooms=1 로 줄여서 시험)
+  6) 학생에게 가는 /api/content 에는 정답·코드가 글자 그대로 없음 (관리자 PIN 이 있을 때만 그대로)
 """
 import asyncio, base64, io, json, os, sys, urllib.request, urllib.error
 from PIL import Image
@@ -41,7 +42,7 @@ def rooms_of_game():
     return json.loads(g)
 
 def init_script(server):
-    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;v.surpriseAt=[];this.__g=v}});" % json.dumps(server)
+    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;v.surpriseAt=[];v.finalRooms=1;this.__g=v}});" % json.dumps(server)
 
 async def answer(pg, key, q):
     t = q["type"]
@@ -132,6 +133,7 @@ async def main():
         await pg.screenshot(path="/tmp/rooms-win.png")
         if await pg.is_visible(".win"): await pg.click("#wn"); await pg.wait_for_timeout(300)
         ok(await pg.evaluate(f"__game.zoneDone({json.dumps(rid)})"), "탈출 기록됨")
+        ok(await pg.evaluate("!__game.S.allAt"), "협동 미션 전에는 최종 탈출 아님")
         # 숨은 코드 (가려진 코드로도 맞게 인식)
         code = next(p["code"] for ps in plain["zones"].values() for p in ps if p["room"] == rid)
         await pg.click("#fab"); await pg.wait_for_timeout(200); await pg.fill("#cin", code); await pg.click("#cok"); await pg.wait_for_timeout(300)
@@ -141,15 +143,21 @@ async def main():
         await pg.screenshot(path="/tmp/rooms-beforehome.png")
         await pg.reload(); await pg.wait_for_timeout(1200)
         if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
-        await pg.click(".coophome .rc >> nth=0"); await pg.wait_for_timeout(700)
-        zid = await pg.evaluate("__game.view.id")
-        pieces = await pg.evaluate("__game.zoneById(__game.view.id).event.pieces.join('')")
-        before = await pg.evaluate("__game.total()")
-        ok(await pg.is_visible("#qev"), f"{zid}: 협동 보너스 카드가 보임 (포스터를 보기 전에도)")
-        await pg.wait_for_timeout(400)
-        if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
-        await pg.click("#qev details.offline summary"); await pg.fill(f'#qev [data-in]', pieces); await pg.click('#qev [data-check]'); await pg.wait_for_timeout(500)
-        ok(await pg.evaluate("__game.total()") > before, "협동 미션 성공 → 보너스 점수")
+        ok("협동 미션 3개" in await pg.inner_text("#app"), "홈에 '협동 미션을 마치면 최종 탈출' 안내")
+        for n in range(3):
+            if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
+            await pg.click(f".coophome .rc >> nth={n}"); await pg.wait_for_timeout(700)
+            zid = await pg.evaluate("__game.view.id")
+            pieces = await pg.evaluate("__game.zoneById(__game.view.id).event.pieces.join('')")
+            before = await pg.evaluate("__game.total()")
+            ok(await pg.is_visible("#qev"), f"{zid}: 협동 카드가 보임 (포스터를 보기 전에도)")
+            if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
+            await pg.click("#qev details.offline summary"); await pg.fill(f'#qev [data-in]', pieces); await pg.click('#qev [data-check]'); await pg.wait_for_timeout(600)
+            ok(await pg.evaluate("__game.total()") > before, f"협동 {n+1} 성공 → 점수")
+            fin = await pg.evaluate("!!__game.S.allAt")
+            ok(fin == (n == 2), f"협동 {n+1}개 뒤 최종 탈출 {'됨' if n == 2 else '아직'}")
+            await pg.evaluate("document.querySelectorAll('.full').forEach(e => e.remove())")
+            await pg.evaluate("__game.go('home')"); await pg.wait_for_timeout(400)
         await pg.screenshot(path="/tmp/rooms-coop.png")
         ok(not errs, f"페이지 오류 없음 {errs}")
         await b.close()

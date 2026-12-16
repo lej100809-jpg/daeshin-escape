@@ -511,6 +511,17 @@ function route(){
   return ids.concat(G.zones.map(z => z.id).filter(id => !ids.includes(id)));
 }
 function clearPts(){ return ROOMS ? (SC.roomClear ?? 30) : SC.zoneClear; }
+function coopZones(){ return ROOMS ? G.zones.filter(z => z.event) : []; }
+function coopNeed(){ return ROOMS && G.coopRequired ? coopZones().length : 0; }
+function coopDoneN(){ return coopZones().filter(z => S.pts["coop:"+z.id] !== undefined).length; }
+function finalOk(){ return clearedCount() >= finalN() && coopDoneN() >= coopNeed(); }
+// 교실 탈출과 (필수라면) 협동 미션을 모두 마친 순간 최종 탈출 점수를 줌
+function checkFinal(){
+  if(!finalOk() || S.allAt) return false;
+  S.allAt = Date.now(); save();
+  addPts("all", SC.allClear, { type:"ALL", zone:"ALL", zoneName:"최종 탈출", item:"", sec:Math.round((S.allAt - S.player.startedAt)/1000), code:verifyCode("ALL") }, true);
+  return true;
+}
 function finalN(){ return ROOMS ? Math.min(G.finalRooms || G.zones.length, G.zones.length) : G.zones.length; }
 function nextZone(){ return route().find(id => !zoneDone(id)); }
 function zoneOpen(id){ if(G.orderMode !== "fixed") return true; return zoneDone(id) || id === nextZone(); }
@@ -708,7 +719,7 @@ function coopHome(){
   const zs = G.zones.filter(z => z.event); if(!zs.length) return "";
   const n = zs.filter(z => S.pts["coop:"+z.id] !== undefined).length;
   return `<div class="card coophome"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${ic("spark")}내 협동 미션</b><span class="small ${n === zs.length ? "" : "muted"}">${n} / ${zs.length} 성공</span></div>
-    <p class="small muted" style="margin:6px 0 10px;line-height:1.55">협동 스테이션에 가면 거기 있는 친구와 QR로 바로 팀을 만들어요. 하나에 +${SC.coop}점.</p>
+    <p class="small muted" style="margin:6px 0 10px;line-height:1.55">협동 스테이션에 가면 거기 있는 친구와 QR로 바로 팀을 만들어요. 하나에 +${SC.coop}점.${coopNeed() ? ` <b>${coopNeed()}개 모두 해야 최종 탈출이에요.</b>` : ""}</p>
     <div class="rl">${zs.map(z => { const done = S.pts["coop:"+z.id] !== undefined; return `<button class="rc ${done ? "done" : ""}" data-zone="${esc(z.id)}" style="--ac:${z.color}"><span class="rn">${esc(z.name)}</span><span class="rs">${done ? `${ic("check")}성공` : `${z.event.size === 2 ? "짝 미션" : z.event.size + "인 파티"}`}</span></button>`; }).join("")}</div></div>`;
 }
 async function renderHome(){
@@ -737,9 +748,11 @@ async function renderHome(){
         return `<button class="rc ${done ? "done" : ""} ${z.id === nz ? "next" : ""}" data-zone="${esc(z.id)}"><span class="rn">${esc(z.name)}</span>
           <span class="rs">${done ? `${ic("check")}탈출` : g.length && seen < g.length ? `포스터 ${seen}/${g.length} 봄` : `내 문제 ${solved}/${zoneSetup(z).n}`}</span></button>`; }).join("")}</div></section>`;
   }).join("");
-  const all = clearedCount() >= finalN();
+  const all = finalOk(), coopLeft = Math.max(0, coopNeed() - coopDoneN());
+  const waitCoop = !all && coopLeft && clearedCount() >= finalN();
   $app.innerHTML = topBar() + `
     ${all ? `<div class="card" style="border-color:var(--gold)"><b>${ROOMS ? "최종 탈출 성공!" : "모든 존 탈출 완료!"}</b><p class="small muted" style="margin:6px 0 12px">아직 끝이 아니에요. 숨은 코드와 발표 코드를 더 모으면 점수가 올라가요.</p><button class="btn gold" data-act="final">탈출 인증서 보기</button></div>` : ""}
+    ${waitCoop ? `<div class="card" style="border-color:var(--gold)"><b>교실은 모두 탈출했어요</b><p class="small muted" style="margin:6px 0 0">아래 협동 미션 ${coopLeft}개를 마치면 최종 탈출이에요.</p></div>` : ""}
     <div class="card mapcard">
       <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
       <div class="mapwrap" id="mapwrap"><div class="mapinner" id="mapinner"></div></div>
@@ -748,7 +761,7 @@ async function renderHome(){
     </div>
     ${ROOMS ? coopHome() + `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
     <details class="card help"><summary style="font-weight:600">게임 방법 · 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
-      ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출하면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
+      ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출${coopNeed() ? `하고 협동 미션 ${coopNeed()}개를 마치` : ""}면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
       <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
       <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 ‘코드 입력’에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>
       <li>${ic("mic")}부스에서 발표를 끝까지 들으면 <b>발표 코드</b>를 알려 줘요. <b>+${SC.talk}점</b></li>
@@ -944,18 +957,15 @@ function doEscape(id, manual){
   if(!st.clearedAt){
     st.clearedAt = Date.now(); st.sec = Math.round((st.clearedAt - (st.enteredAt||st.clearedAt))/1000); save();
     addPts("zone:"+id, clearPts(), { type:"zone", zone:z.id, zoneName:z.name, item:"", sec:st.sec, code:verifyCode(z.id), manual:!!manual }, true);
-    if(clearedCount() >= finalN() && !S.allAt){
-      S.allAt = Date.now(); save();
-      addPts("all", SC.allClear, { type:"ALL", zone:"ALL", zoneName:"최종 탈출", item:"", sec:Math.round((S.allAt - S.player.startedAt)/1000), code:verifyCode("ALL") }, true);
-    }
+    checkFinal();
   }
-  const all = clearedCount() >= finalN();
+  const all = finalOk(), left = Math.max(0, finalN() - clearedCount()), coopLeft = Math.max(0, coopNeed() - coopDoneN());
   const canVote = (z.posters||[]).length && S.pts["vote:"+id] === undefined;
   document.documentElement.style.setProperty("--z", z.color);
   const d = document.createElement("div"); d.className = "full win";
   d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">탈출 성공</div>
     <div class="plus">+${clearPts()}점${all ? ` · 올클리어 +${SC.allClear}점` : ""}</div>
-    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>최종 탈출 성공!</b>" : `최종 탈출까지 ${Math.max(0, finalN() - clearedCount())}곳`}</div>
+    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>최종 탈출 성공!</b>" : (left ? `최종 탈출까지 교실 ${left}곳` : "교실은 모두 탈출!") + (coopLeft ? `${left ? ", " : "<br>"}협동 미션 ${coopLeft}개가 남았어요` : "")}</div>
     ${canVote ? `<button class="btn gold" id="wv">${ic("vote")}인기 포스터 투표하고 +${SC.vote}점</button>` : ""}
     <button class="btn light" id="wn">${all ? "탈출 인증서 보기" : "지도로 돌아가기"}</button></div>`;
   document.body.appendChild(d);
@@ -1104,7 +1114,7 @@ function qrSvg(text, dark){
 function evIndex(z){ return zoneSetup(z).items.findIndex(it => it.kind === "ev"); }
 function coopSolve(z, how, proof, team){
   const st = zstate(z.id), su = zoneSetup(z), k = evIndex(z);
-  if(k < 0){ if(!ROOMS || !z.event) return false; st.room = null; save(); const fresh = addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true); if(fresh) buzz([60,40,120]); return fresh; }
+  if(k < 0){ if(!ROOMS || !z.event) return false; st.room = null; save(); const fresh = addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true); if(fresh){ buzz([60,40,120]); checkFinal(); } return fresh; }
   if(st.solved[k]) return false;
   st.solved[k] = true; if(!st.found.includes(k)) st.found.push(k); st.room = null; save();
   addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true);
@@ -1211,13 +1221,15 @@ function openRoom(z, code){
   draw(); connect();
 }
 function celebrateCoop(z, team, fresh){
+  const fin = ROOMS && fresh && finalOk() && S.allAt && Date.now() - S.allAt < 5000;
   const d = document.createElement("div"); d.className = "full win coopwin";
   d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">협동 성공</div>
     ${fresh ? `<div class="plus">+${SC.coop}점${ROOMS ? "" : " · 단서 1개"}</div>` : ""}
     <div class="sub">${team && team.length ? esc(team.join(" · ")) + "<br>" : ""}${ROOMS ? `${esc(z.name)} 협동 스테이션 미션을 함께 풀었어요.` : `함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.`}</div>
-    <button class="btn light" id="cw">존으로 돌아가기</button></div>`;
+    ${fin ? `<div class="sub"><b>최종 탈출 성공!</b> +${SC.allClear}점</div>` : ""}
+    <button class="btn light" id="cw">${fin ? "탈출 인증서 보기" : ROOMS ? "교실로 돌아가기" : "존으로 돌아가기"}</button></div>`;
   document.body.appendChild(d);
-  d.querySelector("#cw").onclick = () => { d.remove(); view = { name:"zone", id:z.id }; render(); };
+  d.querySelector("#cw").onclick = () => { d.remove(); view = fin ? { name:"final" } : { name:"zone", id:z.id }; render(); scrollTo(0,0); };
 }
 
 /* QR 교환 모드: 서버 없이 서로의 QR을 찍어 조각을 모음 */
@@ -1628,7 +1640,7 @@ $app.addEventListener("click", e => {
   else if(act === "zoom"){ const i = document.getElementById("mapinner"); i.classList.toggle("big"); a.textContent = i.classList.contains("big") ? "축소" : "확대"; }
 });
 
-window.__game = { zoneById, zoneSetup, zoneDone, zstate, doEscape, tick, total, teamLink, parseTeam, joinFrom, openRoom, myPid, get S(){ return S; }, get view(){ return view; } };
+window.__game = { zoneById, zoneSetup, zoneDone, zstate, doEscape, tick, total, teamLink, parseTeam, joinFrom, openRoom, myPid, go(n){ view = { name:n }; render(); }, get S(){ return S; }, get view(){ return view; } };
 if("serviceWorker" in navigator && location.protocol === "https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 /* ---------- 물방울 연출 ----------
    1) 누른 자리에서 물방울이 퍼짐 (transform·opacity 만 써서 싼 폰도 부드러움)

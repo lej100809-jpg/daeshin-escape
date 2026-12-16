@@ -34,8 +34,9 @@ def call(method, path, body=None):
         with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b"{}")
 
+# 예전 존 방식으로 돌림(교실 방식은 tests/e2e_rooms.py)
 def init_script(server):
-    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;this.__g=v}});" % json.dumps(server)
+    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;delete v.rooms;this.__g=v}});" % json.dumps(server)
 
 def make_files(d):
     im = Image.new("RGB", (1200, 1700), "white"); dr = ImageDraw.Draw(im)
@@ -52,6 +53,13 @@ async def game(b, sid, name):
     await pg.fill("#sid", sid); await pg.fill("#nm", name); await pg.click("#seg button[data-g=A]"); await pg.click("#go"); await pg.click("#ok")
     await pg.wait_for_timeout(1200)
     return pg
+
+async def see_posters(pg):
+    n = await pg.eval_on_selector_all(".guide .gp", "e => e.length")
+    for i in range(n):
+        await pg.locator(".guide .gp").nth(i).click(); await pg.wait_for_timeout(300)
+        await pg.click("#ov [data-close]"); await pg.wait_for_timeout(400)
+    await pg.wait_for_timeout(300)
 
 async def zone_qs(pg):
     return await pg.eval_on_selector_all(".q:not(.side):not(.ev) .tx", "els => els.map(e => e.textContent)")
@@ -108,6 +116,9 @@ async def main():
         await s1.click(".zc[data-zone=g1]"); await s1.wait_for_timeout(500)
         gp = await s1.eval_on_selector_all(".guide .gp", "e => e.length")
         ok(gp == 2, f"존 화면에 포스터 안내 2개 ({gp})")
+        ok(await s1.locator(".q.gate").count() == 1, "포스터를 보기 전에는 문제가 잠김")
+        await see_posters(s1)
+        ok(await s1.locator(".q.gate").count() == 0, "포스터를 모두 보면 문제가 열림")
         qs = await zone_qs(s1)
         ok(not any("[예시]" in q for q in qs), "[예시] 문제 빠짐")
         mock_q = ["몇 개일까요", "하루에 한 번", "○○", "몇 주", "탐구 순서"]
