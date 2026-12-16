@@ -1,0 +1,8 @@
+# 게임 화면 배포 (정답·코드를 가린 dist 폴더를 올림). 프로젝트 폴더에서:
+#   node tools/seal.mjs        ← app/ 를 dist/ 로 복사하면서 정답 가리기 (print.html 은 빠짐: PC에서만 열기)
+#   npx wrangler deploy
+name = "daeshin-escape-game"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"

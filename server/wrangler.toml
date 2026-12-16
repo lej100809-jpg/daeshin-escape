@@ -15,7 +15,7 @@ new_sqlite_classes = ["Room"]
 [[d1_databases]]
 binding = "DB"
 database_name = "daeshin-escape"
-database_id = "00000000-0000-0000-0000-000000000000"   # npx wrangler d1 create daeshin-escape 결과의 id 로 바꾸기
+database_id = "e4ad1da5-7542-4489-bda4-0c2d105f2c40"   # npx wrangler d1 create daeshin-escape 결과의 id 로 바꾸기
 
 [ai]
 binding = "AI"            # 포스터 읽기용 Cloudflare Workers AI (무료 한도: 하루 1만 뉴런 ≈ 포스터 70장)
@@ -24,7 +24,7 @@ binding = "AI"            # 포스터 읽기용 Cloudflare Workers AI (무료 �
 crons = ["* * * * *"]   # 1분마다 구글 시트로 기록 복사
 
 [vars]
-ALLOW_ORIGIN = "*"
+ALLOW_ORIGIN = "https://daeshin-escape-game.daeshin-escape-2026.workers.dev"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"   # 사진을 읽는 오픈 모델. 막히면 "@cf/meta/llama-4-scout-17b-16e-instruct"        # 배포 후 게임 주소(https://xxx.pages.dev)로 좁히면 더 안전
 # 비밀값은 wrangler secret put 으로 넣습니다 (파일에 쓰지 않음):
 #   SIGN_KEY   협동 미션 성공 서명용 아무 긴 글자

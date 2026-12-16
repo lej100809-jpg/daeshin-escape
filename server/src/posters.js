@@ -160,7 +160,7 @@ export async function adminPosters(req, env, url, json) {
     const { locked: want } = await req.json().catch(() => ({}));
     await setMeta(env, "locked", want ? "1" : "0"); return json({ locked: !!want });
   }
-  // 새 포스터: { zone, image (긴 변 1600, AI용, 저장 안 함), view (긴 변 1400, 학생이 확대해서 읽는 용), thumb (긴 변 600), file }
+  // 새 포스터: { zone, image (긴 변 1600 JPEG base64), thumb (긴 변 720 JPEG base64), file }
   if (p === "/api/admin/posters" && req.method === "POST") {
     const g = guard(); if (g) return g;
     const b = await req.json().catch(() => null);

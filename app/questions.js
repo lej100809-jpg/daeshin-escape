@@ -38,7 +38,7 @@ window.GAME = {
   // 게임 서버 주소 (server/ 를 Cloudflare 에 배포한 뒤 받은 https://….workers.dev 주소)
   //  - 협동 미션 방(QR)과 기록 저장을 맡습니다. 기록은 서버가 1분마다 구글 시트로 복사해요.
   //  - 비워 두면 협동 미션은 'QR 교환 모드'(서버 없이 서로 QR 찍기)로만 진행돼요.
-  serverUrl: "",
+  serverUrl: "https://daeshin-escape.daeshin-escape-2026.workers.dev",
 
   // (예전 방식) 서버 없이 Apps Script 로 바로 기록할 때만 씁니다. serverUrl 이 있으면 무시됩니다.
   recordUrl: "",

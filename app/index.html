@@ -277,7 +277,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     radial-gradient(70% 45% at 85% -5%, rgba(156,207,185,.13), transparent 70%),
     radial-gradient(60% 40% at -10% 105%, rgba(212,169,60,.08), transparent 70%),
-    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .016' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 1  0 0 0 0 .9  0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .016' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 1  0 0 0 0 .9  0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   opacity:1;background-size:auto,auto,320px 320px}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(11,38,32,.9)}
 body::before{z-index:-2}
@@ -356,12 +356,141 @@ input.field:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 4px rgba(156,
 body:has(#ov) .fab,body:has(.full) .fab,body:has(.mg) .fab{opacity:0;pointer-events:none;transform:scale(.8)}
 .fab{transition:transform .6s var(--spring),opacity .2s ease,box-shadow .3s ease}
 .btn.ghost::before{display:none}
+/* ===== 다듬기: 이름표를 줄이고, 존 깃발로 진행을 보여 주고, 자물쇠를 자물쇠답게 ===== */
+h1,h2,h3,.toast{text-wrap:balance}
+.q .tx,.lead,.small{text-wrap:pretty}
+/* 물방울 버튼: 딱딱한 띠 대신 왼쪽 위에 맺힌 빛 + 아래로 모이는 빛 */
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 46%,rgba(0,0,0,.1)),var(--z);
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 46%,rgba(0,0,0,.1)),color-mix(in srgb,var(--z) 76%,#fff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 12px -6px rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.2),0 10px 20px -12px rgba(0,0,0,.7)}
+.btn::before{left:14px;right:auto;top:5px;width:min(34%,96px);height:9px;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.btn::after{left:30%;right:8%;bottom:-18%;height:46%;background:radial-gradient(closest-side,rgba(255,255,255,.3),transparent);filter:none}
+.btn.ghost{box-shadow:inset 0 1px 0 rgba(255,255,255,.1);background:rgba(255,255,255,.035)}
+.sheet .btn.ghost{background:#123E33}
+.btn.light{background:var(--text)}
+.ans .btn::before{left:10px;width:46%}
+.alarm .bigic{color:#FFF3D6;background:rgba(0,0,0,.16);box-shadow:inset 0 2px 8px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.2)}
+.full.alarm .btn.ghost{border-color:rgba(255,255,255,.4)}
+
+/* 상단 막대는 스크롤마다 다시 그려져 느린 폰에서 끊기므로 유리 대신 불투명하게 */
+.top{background:#0B2A23;-webkit-backdrop-filter:none;backdrop-filter:none}
+.room.zr.next{animation-iteration-count:4}
+
+/* 존 깃발: 탈출하면 그 존 색으로 물든다 */
+.flags{display:flex;gap:5px;align-items:flex-start}
+.flags i{display:block;width:15px;height:18px;background:var(--line);clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%)}
+.flags i.on{background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),var(--c)}
+.flags.big{justify-content:center;gap:10px;margin:18px 0 6px}
+.flags.big i{width:26px;height:32px}
+.flags i.new{animation:flagDrop .7s .9s var(--spring) backwards}
+@keyframes flagDrop{from{transform:translateY(-26px);opacity:0}}
+/* 첫 화면 만국기 */
+.bunting{display:flex;justify-content:space-between;position:relative;margin:0 -4px 26px;padding:0 6px}
+.bunting::before{content:"";position:absolute;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:0;height:2px;background:var(--brass);opacity:.7}
+.bunting i{width:44px;height:54px;display:grid;place-items:center;padding-bottom:10px;font-style:normal;font-weight:800;font-size:17px;color:var(--ink);
+  background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 14%,rgba(255,255,255,.2) 15%,transparent 60%),var(--c);
+  clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);transform-origin:50% 0;animation:sway 2.6s calc(var(--i)*90ms) cubic-bezier(.3,.6,.4,1) both}
+@keyframes sway{0%{transform:rotate(-13deg)}25%{transform:rotate(9deg)}50%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}100%{transform:none}}
+.hero{padding-top:26px}
+.hero .emb{width:96px;height:96px;margin-bottom:14px}
+.notes{list-style:none;margin:14px 2px 0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.55;color:var(--muted)}
+
+/* 존 목록: 알약 이름표 대신 글 한 줄 */
+.zc .pl{white-space:normal;line-height:1.45}
+.zc .st{gap:4px 10px;font-weight:400;color:var(--muted)}
+.zc .tag{background:none;padding:0;font-size:12px;font-weight:400;color:var(--muted)}
+.zc .tag.ev{color:var(--gold);font-weight:600}
+.zc .nm{display:flex;align-items:center;gap:8px}
+.zc .nm .tag.next,.zc .nm .tag.ok{margin-left:auto;font-size:12px;font-weight:600}
+.zc .nm .tag.next{color:var(--ink);background:var(--brass);padding:3px 8px;border-radius:6px}
+.zc .nm .tag.ok{color:var(--good)}
+.zc .dot .ic{width:22px;height:22px;margin:0;stroke-width:3}
+.zc .dot .tk{width:20px;height:20px}
+.chip.score{background:none;border-color:transparent;box-shadow:none;padding:5px 2px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;overflow:visible}
+.chip.score .ic{display:none}
+
+/* 존 화면 */
+.q,.zhead{--zt:var(--z);--zt:color-mix(in srgb,var(--z) 62%,#fff)}
+.clue .d{color:var(--z);color:color-mix(in srgb,var(--z) 62%,#fff)}
+.q .no{color:var(--zt);font-size:13px}
+.q .no .ty{background:none;padding:0;font-size:13px;font-weight:400}
+.wh{display:flex;align-items:baseline;width:max-content;max-width:100%;background:none;padding:0;margin:8px 0 0;font-size:13px}
+.wh.hint{background:none;letter-spacing:1px}
+.lockname{background:none;padding:0;font-weight:400;color:var(--text);gap:0}
+.pillrow{gap:6px 16px}
+.got{gap:0}
+.clue .p{font-size:12px}
+.back{display:inline-flex;align-items:center;min-height:44px}
+.back .ic{margin:0 2px 0 -5px;width:20px;height:20px}
+/* 입력 중에는 코드 버튼을 숨김. 돌아올 때 0.7초 늦춰서, '확인'을 누르는 손가락 밑으로 튀어나와 터치를 가로채지 않게 함 */
+.fab{transition:transform .6s var(--spring),opacity .2s ease .7s,visibility 0s .7s,box-shadow .3s ease}
+body:has(input:focus) .fab{opacity:0;visibility:hidden;transition:opacity .15s ease,visibility 0s .15s}
+
+/* 자물쇠 */
+.tk{display:inline-block;width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
+.tk.ln{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.keys button .tk{width:30px;height:30px}
+.slots div .tk{width:32px;height:32px}
+.clue .d .tk{width:26px;height:26px}
+.keys button{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 55%),var(--card2);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #0A2720;transition:transform .35s var(--spring),box-shadow .2s}
+.keys button:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #0A2720;transition-duration:.06s}
+.keys button .ic{margin-right:.35em}
+.slots{padding:12px;gap:8px;width:max-content;max-width:100%;margin:16px auto;border-radius:14px;background:#06170F;background:#071A15;box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08)}
+.slots div{border:0;border-radius:8px;background:#0E2F27;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.slots div.f{background:var(--text);color:var(--ink);animation:tokIn .4s var(--spring)}
+@keyframes tokIn{from{transform:scale(.7)}}
+.cluerow{gap:6px 16px;margin-top:12px}
+.cluerow span{background:none;padding:0;font-size:14px}
+.cluerow .sw{flex:none}
+.cluerow b{display:inline-flex;align-items:center;gap:5px}
+.cluerow:has(.sw){max-width:270px;margin-left:auto;margin-right:auto}
+.slots .f .cn{color:var(--ink);font-size:11px}
+.slots .f .sw{border-color:rgba(11,38,32,.25)}
+.slots div{align-content:center;justify-items:center;gap:2px}
+.cluerow .tk{width:18px;height:18px}
+.dials{gap:4px;width:max-content;margin:16px auto;padding:10px;border-radius:16px;background:linear-gradient(180deg,#E3BE5C,#B08725);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 24px -14px rgba(0,0,0,.8)}
+.dial .small{color:var(--ink);font-weight:600}
+.dial button{border:0;background:transparent;color:var(--ink);box-shadow:none;height:44px}
+.dial button .ic{margin:0;width:24px;height:24px;stroke-width:3}
+.dial .v{position:relative;width:60px;height:104px;border:0;border-radius:8px;overflow:hidden;color:var(--text);font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#020A08,#16392F 34%,#1D4A3D 50%,#16392F 66%,#020A08);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.dial .v::before,.dial .v::after{position:absolute;text-align:center;left:0;right:0;font-size:24px;opacity:.28;line-height:1}
+.dial .v::before{content:attr(data-p);top:4px}
+.dial .v::after{content:attr(data-n);bottom:4px}
+.dial .v.up{animation:rollUp .22s ease-out}
+.dial .v.dn{animation:rollDn .22s ease-out}
+@keyframes rollUp{from{padding-top:52px}}
+@keyframes rollDn{from{padding-bottom:52px}}
+
+/* 협동 단서 쪽지, 투표, 점수 */
+.cluecard{border-left:0;border-radius:3px;padding:16px 18px 18px;box-shadow:0 10px 22px -14px rgba(0,0,0,.9);transform:rotate(-.5deg)}
+.cluecard:nth-child(even){transform:rotate(.6deg)}
+.vote label{border-color:rgba(255,255,255,.12)}
+.vote label:has(:checked){border-color:var(--zt,var(--good));background:rgba(255,255,255,.06)}
+.vote input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);transition:border-width .25s var(--spring)}
+.vote input:checked{border:7px solid var(--good)}
+.brk .zero{color:var(--muted);font-weight:400}
+.zstat{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.zstat b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.dex{gap:0 14px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.dex div{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;padding:9px 0}
+.dex div::before,.dex div.on::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--muted);opacity:.6}
+.dex div.on{background:none;border-color:rgba(255,255,255,.07)}
+.dex div.on::before{border:0;opacity:1;background:radial-gradient(circle at 35% 28%,#fff 0 12%,transparent 30%),var(--good)}
+.toast{width:max-content;background:var(--text);box-shadow:0 12px 30px -10px rgba(0,0,0,.7);animation:toastIn .45s var(--spring)}
+@keyframes toastIn{from{transform:translate(-50%,-18px);opacity:0}}
+.mem button{transition:transform .35s var(--spring)}
+.mem button:active{transform:scale(.95)}
+.mem button.back{display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.09),transparent 55%),var(--card2)}
+.mem button.back::after{content:"";width:24px;height:29px;background:var(--brass);opacity:.75;clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%)}
+.mem button:not(.back):not(.hit){background:var(--text);color:var(--ink);border-color:transparent}
+@media (max-width:350px){.hero h1{font-size:26px}.bunting i{width:38px;height:47px}.top .ttl{font-size:14.5px}.slots div{width:48px;height:58px}.dial .v,.dial button{width:52px}}
 .gview{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
 .gview .ghint{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(8,29,24,.78)}
 .pv{position:fixed;inset:0;z-index:80;background:#050F0C;display:flex;flex-direction:column;animation:pvin .2s ease}
 .pv.out{opacity:0;transition:opacity .2s ease}
 @keyframes pvin{from{opacity:0}}
-.pvstage{flex:1;overflow:hidden;touch-action:none;display:grid;place-items:center;padding:8px}
+.pvstage{flex:1;min-height:0;overflow:hidden;touch-action:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:8px}
 .pvstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-select:none}
 .pvbar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0B2620;border-top:1px solid var(--line)}
 .pvt{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -411,6 +540,10 @@ body:has(.pv) .fab{opacity:0;pointer-events:none}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
 <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M8.5 5.5H20v13H8.5L3 12zM11.5 9.5l5 5M16.5 9.5l-5 5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/></symbol>
 </svg>
 <div id="app"></div>
@@ -427,12 +560,16 @@ const KEY = "dsescape-v3";
 const CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧"];
 const COLORS = { red:["빨강","#EF4444"], orange:["주황","#F97316"], yellow:["노랑","#FACC15"], green:["초록","#22C55E"], blue:["파랑","#3B82F6"], purple:["보라","#A855F7"] };
 const LOCKS = {
-  word:   { name:"낱말 자물쇠", mark:"가", how:"단서 글자를 ①번째 자리부터 순서대로 눌러 낱말을 완성하세요." },
-  arrow:  { name:"방향 자물쇠", mark:"↗", alphabet:["↑","→","↓","←"], how:"단서 방향을 ①번째 자리부터 순서대로 누르세요." },
-  color:  { name:"색깔 자물쇠", mark:"●", alphabet:Object.keys(COLORS), how:"책갈피 색을 ①번째 자리부터 순서대로 누르세요." },
-  symbol: { name:"기호 자물쇠", mark:"★", alphabet:["★","●","▲","■","◆","♥"], how:"문에 새길 기호를 ①번째 자리부터 순서대로 누르세요." },
-  dial:   { name:"숫자 다이얼 자물쇠", mark:"7", alphabet:"0123456789".split(""), how:"다이얼을 돌려 ①번째 자리부터 숫자를 맞추고 ‘열기’를 누르세요." },
+  word:   { name:"낱말 자물쇠", mark:"가", how:"단서 글자를 첫 번째 자리부터 순서대로 눌러 낱말을 완성하세요." },
+  arrow:  { name:"방향 자물쇠", mark:"↗", alphabet:["↑","→","↓","←"], how:"단서 방향을 첫 번째 자리부터 순서대로 누르세요." },
+  color:  { name:"색깔 자물쇠", mark:"●", alphabet:Object.keys(COLORS), how:"책갈피 색을 첫 번째 자리부터 순서대로 누르세요." },
+  symbol: { name:"기호 자물쇠", mark:"★", alphabet:["★","●","▲","■","◆","♥"], how:"문에 새길 기호를 첫 번째 자리부터 순서대로 누르세요." },
+  dial:   { name:"숫자 다이얼 자물쇠", mark:"7", alphabet:"0123456789".split(""), how:"다이얼을 돌려 첫 번째 자리부터 숫자를 맞추고 '열기'를 누르세요." },
 };
+const SHAPES = {
+  "↑":"M12 20V4M5 11l7-7 7 7", "→":"M4 12h16M13 5l7 7-7 7", "↓":"M12 4v16M5 13l7 7 7-7", "←":"M20 12H4M11 5l-7 7 7 7", "↗":"M6 18L18 6M8 6h10v10",
+  "★":"M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z", "●":"M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z",
+  "▲":"M12 2.5L22.5 21H1.5z", "■":"M3.5 3.5h17v17h-17z", "◆":"M12 1.5L22.5 12 12 22.5 1.5 12z", "♥":"M12 21.5S2 15 2 8.3A5.3 5.3 0 0 1 12 5.8 5.3 5.3 0 0 1 22 8.3C22 15 12 21.5 12 21.5z" };
 const TYPE_LABEL = { text:"주관식", number:"숫자", choice:"객관식", ox:"OX", order:"순서 맞추기" };
 const $app = document.getElementById("app");
 let S = load();
@@ -455,12 +592,13 @@ function numOnly(s){ return String(s||"").replace(/[^0-9.]/g,""); }
 function chosung(s){ const C="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return [...String(s)].map(ch => { const c = ch.charCodeAt(0); return c>=0xAC00 && c<=0xD7A3 ? C[Math.floor((c-0xAC00)/588)] : ch; }).join(""); }
 function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 function fmtSec(s){ s=Math.max(0,Math.round(s)); const m=Math.floor(s/60); return m ? `${m}분 ${s%60}초` : `${s}초`; }
+function josa(w){ const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 === 0 ? "를" : "을"; }
 function mmss(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
 function zoneById(id){ return G.zones.find(z => z.id === id); }
 function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function tok(type, t, big){
   if(type === "color"){ const c = COLORS[t] || ["?","#666"]; return `<span class="sw" style="background:${c[1]}${big?";width:30px;height:30px":""}"></span><span class="cn">${c[0]}</span>`; }
-  if(type === "arrow") return `<span class="ar">${esc(t)}</span>`;
+  if(SHAPES[t]) return `<svg class="tk${type === "arrow" ? " ln" : ""}" viewBox="0 0 24 24" role="img" aria-label="${t}"><path d="${SHAPES[t]}"/></svg>`;
   return esc(t);
 }
 function busy(){ return !!document.querySelector("#ov,.full,.mg,.scan"); }
@@ -559,7 +697,7 @@ async function flush(){
   flushing = false;
   const p = document.getElementById("pending"); if(p) p.textContent = pendingText();
 }
-function pendingText(){ if(!recUrl()) return ""; const n = (S.outbox||[]).length; return n > 3 ? `기록 전송 대기 ${n}건 · 연결되면 자동으로 보내요` : ""; }
+function pendingText(){ if(!recUrl()) return ""; const n = (S.outbox||[]).length; return n > 3 ? `기록 전송 대기 ${n}건, 연결되면 자동으로 보내요` : ""; }
 setInterval(() => { if((S.outbox||[]).length && !flushTimer) flushSoon(5000); }, 60000);
 addEventListener("online", () => { flushSoon(1000); setTimeout(() => fetchContent(), 1500); });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ tick(); } else if(S.outbox && S.outbox.length) flush(); });
@@ -617,7 +755,7 @@ function qInputs(q, key, dis, seed){
 function qHead(q){
   const cho = q.cho || (q.answer && q.answer[0] && !SEAL.sealed(q.answer[0]) ? chosung(q.answer[0]) : "");
   const hint = q.chosung && cho ? `<div class="wh hint">초성 힌트 ${esc(cho)}</div>` : "";
-  const ans = showAnswers ? `<div class="ansv">정답: ${G.sealed ? "공개 주소에서는 가려져 있어요 (PC의 print.html 정답표 보기)" : esc(q.type === "order" ? q.items.join(" → ") : (q.answer||[]).join(" / "))}</div>` : "";
+  const ans = showAnswers ? `<div class="ansv">정답: ${G.sealed ? "공개 주소에서는 가려져 있어요 (PC의 print.html 정답표 보기)" : esc(q.type === "order" ? q.items.join(" > ") : (q.answer||[]).join(" / "))}</div>` : "";
   return { where: (q.where ? `<div class="wh">${ic("pin")}${esc(q.where)}</div>` : "") + hint, ans };
 }
 function setMsg(key, t){ const m = document.querySelector(`[data-msg="${CSS.escape(key)}"]`); if(m){ m.textContent = t; m.className = "msg bad"; } }
@@ -664,7 +802,10 @@ function activeSur(){
 }
 function surBar(){
   const a = activeSur(); if(!a) return "";
-  return `<button class="surbar" data-act="sur">${ic("bolt")}돌발 미션 진행 중 · ${esc(a.z.name)}<b data-countdown>${mmss(a.st.sur.active.deadline - Date.now())}</b></button>`;
+  return `<button class="surbar" data-act="sur">${ic("bolt")}${esc(a.z.name)} 돌발 미션 진행 중<b data-countdown>${mmss(a.st.sur.active.deadline - Date.now())}</b></button>`;
+}
+function flags(cls, fresh){
+  return `<span class="flags ${cls||""}" aria-hidden="true">${route().map(id => `<i class="${zoneDone(id) ? "on" : ""} ${id === fresh ? "new" : ""}" style="--c:${zoneById(id).color}"></i>`).join("")}</span>`;
 }
 function topBar(){
   const n = clearedCount(), t = finalN();
@@ -674,8 +815,8 @@ function topBar(){
       <button class="chip score" id="scorechip" data-act="score">${ic("star")}${total()}점</button>
       <span class="chip">${esc(S.player.group)}조</span>
     </div>
-    <div class="row" style="margin-top:6px"><span class="small muted" style="flex:1">${esc(S.player.sid)} ${esc(S.player.name)}</span><span class="small" style="font-weight:600">탈출 ${n} / ${t}</span></div>
-    <div class="bar"><i style="width:${Math.min(1, n/t)*100}%"></i></div>
+    <div class="row" style="margin-top:6px"><span class="small muted" style="flex:1">${esc(S.player.sid)} ${esc(S.player.name)}</span><span class="small" style="font-weight:600">탈출 ${n}/${t}</span>${ROOMS ? "" : flags()}</div>
+    ${ROOMS ? `<div class="bar"><i style="width:${Math.min(1, n/t)*100}%"></i></div>` : ""}
     <div id="surslot">${surBar()}</div>
     <div class="pending" id="pending">${pendingText()}</div>
   </div>`;
@@ -685,6 +826,7 @@ function renderLogin(){
   let group = "";
   $app.innerHTML = `
     <div class="hero">
+      <div class="bunting" aria-hidden="true">${G.zones.map((z,i) => `<i style="--c:${z.color};--i:${i}">${tok(lockType(z) === "arrow" ? "arrow" : "symbol", LOCKS[lockType(z)].mark)}</i>`).join("")}</div>
       <img class="emb" src="img/logo-seal.png" alt="대전대신고등학교 교표" width="112" height="112">
       <div class="kicker">${esc(G.subtitle)}</div>
       <h1 data-act="title">${esc(G.title)}</h1>
@@ -699,7 +841,7 @@ function renderLogin(){
       <div class="seg" id="seg"><button data-g="A">A조</button><button data-g="B">B조</button></div>
       <div style="height:18px"></div>
       <button class="btn" id="go">입장하기</button>
-      <p class="small muted" style="line-height:1.6;margin:12px 2px 0">· 한 번 입장하면 학번은 바꿀 수 없어요. 정확히 입력해 주세요.<br>· 진행 상황과 점수는 이 기기에 저장돼요. 창을 닫았다 열어도 이어서 할 수 있어요.<br>· 게임 화면을 켜 둬야 돌발 미션 알림을 받을 수 있어요.</p>
+      <ul class="notes"><li>한 번 입장하면 학번은 바꿀 수 없어요. 정확히 입력해 주세요.</li><li>진행 상황과 점수는 이 기기에 저장돼요. 창을 닫았다 열어도 이어서 할 수 있어요.</li><li>게임 화면을 켜 둬야 돌발 미션 알림을 받을 수 있어요.</li></ul>
     </div>`;
   $app.querySelectorAll("#seg button").forEach(b => b.onclick = () => { group = b.dataset.g; $app.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); });
   $app.querySelector("#go").onclick = () => {
@@ -708,7 +850,7 @@ function renderLogin(){
     if(name.length < 2) return toast("이름을 입력해 주세요");
     if(!group) return toast("A조 / B조를 골라 주세요");
     sheet(`<h3>이대로 시작할까요?</h3>
-      <p style="font-size:18px;margin:14px 0 4px"><b>${esc(sid)} ${esc(name)}</b> · ${group}조</p>
+      <p style="font-size:18px;margin:14px 0 4px"><b>${esc(sid)} ${esc(name)}</b>, ${group}조</p>
       <p class="small muted">시작하면 학번과 조를 바꿀 수 없어요.</p>
       <div style="display:grid;gap:8px;margin-top:16px"><button class="btn" id="ok">네, 시작할게요</button><button class="btn ghost" data-close>다시 쓸게요</button></div>`,
       el => el.querySelector("#ok").onclick = () => { S = Object.assign(blank(), { player:{ sid, name, group, startedAt:Date.now() } }); save(); applyContent(); closeSheet(); view = { name:"home" }; render(); pendingJoin(); });
@@ -732,12 +874,12 @@ async function renderHome(){
     const su = zoneSetup(z), st = S.zones[id];
     const pips = [...Array(su.n)].map((_,i) => `<i class="${st && st.solved[i] ? "on":""}"></i>`).join("");
     const ev = z.event ? `<span class="tag ev">${z.event.size === 2 ? "짝 미션" : `${z.event.size}인 파티`}</span>` : "";
-    const hid = (z.posters||[]).length ? `<span class="tag">${ic("search")}${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
-    const status = done ? `<span class="tag ok">탈출 완료</span>` : !open ? `<span class="tag">앞 존을 먼저</span>` : (id === nz ? `<span class="tag next">${fixed ? "지금 갈 곳" : "추천 다음 존"}</span>` : "");
+    const hid = (z.posters||[]).length ? `<span class="tag">코드 ${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
+    const status = done ? `<span class="tag ok">탈출 완료</span>` : !open ? `<span class="tag">앞 존을 먼저</span>` : (id === nz ? `<span class="tag next">${fixed ? "지금 갈 곳" : "여기부터"}</span>` : "");
     return `<button class="zc ${done?"done":""} ${open?"":"locked"}" data-zone="${id}">
-      <div class="dot" style="background:${z.color}">${done ? "✓" : esc(LOCKS[su.type].mark)}</div>
-      <div class="meta"><div class="nm">${esc(z.name)}</div><div class="pl">${esc(z.place)}</div>
-      <div class="st"><span class="pips">${pips}</span>${status}<span class="tag">${LOCKS[su.type].name}</span>${ev}${hid}</div></div>
+      <div class="dot" style="background:${z.color}">${done ? ic("check") : tok(LOCKS[su.type].mark === "↗" ? "arrow" : "symbol", LOCKS[su.type].mark)}</div>
+      <div class="meta"><div class="nm">${esc(z.name)}${status}</div><div class="pl">${esc(z.place)}</div>
+      <div class="st"><span class="pips">${pips}</span><span class="tag">${LOCKS[su.type].name}</span>${ev}${hid}</div></div>
     </button>`;
   }).join("");
   const roomList = !ROOMS ? "" : G.areas.map(a => {
@@ -760,10 +902,10 @@ async function renderHome(){
       <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반의 포스터와 문제가 열려요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
     </div>
     ${ROOMS ? coopHome() + `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
-    <details class="card help"><summary style="font-weight:600">게임 방법 · 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
+    <details class="card help"><summary style="font-weight:600">게임 방법과 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
       ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출${coopNeed() ? `하고 협동 미션 ${coopNeed()}개를 마치` : ""}면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
       <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
-      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 ‘코드 입력’에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>
+      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 '코드 입력'에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>
       <li>${ic("mic")}부스에서 발표를 끝까지 들으면 <b>발표 코드</b>를 알려 줘요. <b>+${SC.talk}점</b></li>
       <li>${ic("vote")}${ROOMS ? "반을" : "존을"} 탈출하면 가장 인상 깊은 포스터에 투표해요. <b>+${SC.vote}점</b></li>
       <li>${ic("game")}존마다 미니게임이 있어요 (그 존의 교실 어디서나). 처음 한 번 최대 <b>+${SC.miniMax}점</b></li>
@@ -789,7 +931,7 @@ function renderZone(id){
   document.documentElement.style.setProperty("--z", z.color);
   const allSolved = su.items.every((_,k) => st.solved[k]);
   const fresh = SEEN[id] !== undefined && st.found.length > SEEN[id]; SEEN[id] = st.found.length;
-  const found = st.found.map((k, j) => `<div class="clue on${fresh && j === st.found.length - 1 ? " fresh" : ""}"><div class="p">${CIRC[su.pos[k]]}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
+  const found = st.found.map((k, j) => `<div class="clue on${fresh && j === st.found.length - 1 ? " fresh" : ""}"><div class="p">${su.pos[k]+1}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
   while(found.length < su.n) found.push(`<div class="clue"><div class="p">단서</div><div class="d" style="color:var(--line)">?</div></div>`);
   const posters = z.posters || [], booths = z.booths || [];
   const hidN = posters.filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length;
@@ -798,7 +940,7 @@ function renderZone(id){
   const voted = S.pts["vote:"+id] !== undefined;
   $app.innerHTML = `
     <div class="zhead">
-      <div style="display:flex;align-items:center;gap:8px"><button class="back" data-act="home">← 지도로</button><button class="chip score" id="scorechip" data-act="score" style="margin-left:auto">${ic("star")}${total()}점</button></div>
+      <div style="display:flex;align-items:center;gap:8px"><button class="back" data-act="home">${ic("back")}지도로</button><button class="chip score" id="scorechip" data-act="score" style="margin-left:auto">${ic("star")}${total()}점</button></div>
       <div id="surslot">${surBar()}</div>
       <h2>${esc(z.name)} ${zoneDone(id) ? `<span class="donemark">${ic("check")}</span>` : ""}</h2>
       <div class="pl">${esc(z.place)}</div>
@@ -809,21 +951,21 @@ function renderZone(id){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center"><b>모은 단서</b><span class="small muted">${st.found.length} / ${su.n}</span></div>
       <div class="clues" style="grid-template-columns:repeat(${su.n},minmax(0,1fr))">${found.join("")}</div>
-      <p class="small muted" style="margin:10px 0 0">탈출문은 <b>①→${CIRC[su.n-1]} 자리 순서</b>로 맞춰야 열려요.</p>
+      <p class="small muted" style="margin:10px 0 0">탈출문은 <b>1번째부터 ${su.n}번째 자리까지 차례대로</b> 맞춰야 열려요.</p>
     </div>
     <div class="qs">${seenAll(z) || st.found.length ? su.items.map((it,k) => qCard(z, su, st, it, k)).join("") : `<div class="q gate"><div class="no">${ic("lock")}문제 ${su.items.length}개</div><div class="tx">위 포스터를 모두 보면 열려요. (${(z.guide||[]).filter(p => S.seen && S.seen[p.id]).length}/${(z.guide||[]).length})</div></div>`}
       ${ROOMS && z.event ? coopCard(z, st, su) : ""}
-      ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임 · ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
+      ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임: ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
         <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점!`}</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
-      ${posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 · ${hidN}/${posters.length}</div>
-        <div class="tx">이 존 포스터 구석에 숨은 코드 스티커를 찾아 ‘코드 입력’에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점!</div>
+      ${posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 ${hidN}/${posters.length}</div>
+        <div class="tx">이 존 포스터 구석에 숨은 코드 스티커를 찾아 '코드 입력'에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점!</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="score">내 도감 보기</button></div></div>` : ""}
       ${zoneDone(id) && posters.length && !voted ? `<div class="q side"><div class="no">${ic("vote")}인기 포스터 투표</div><div class="tx">가장 인상 깊었던 포스터에 한 표! +${SC.vote}점</div><div style="margin-top:12px"><button class="btn ghost" data-act="vote">투표하기</button></div></div>` : ""}
     </div>
     <div style="height:16px"></div>
     <div class="door-row">
-    ${zoneDone(id) ? `<button class="btn ghost" data-act="home">탈출 완료 · 지도로 돌아가기</button>` :
+    ${zoneDone(id) ? `<button class="btn ghost" data-act="home">지도로 돌아가기</button>` :
       `<button class="btn" data-act="door" ${allSolved ? "" : "disabled"}>${ic("door")}탈출문 열기 ${allSolved ? "" : `(단서 ${st.found.length}/${su.n})`}</button>`}
     ${showAnswers && !zoneDone(id) ? `<div class="card admin"><b>선생님 메뉴</b><div class="row"><button class="btn ghost small" data-act="forceclear">${ROOMS ? "이 반" : "이 존"} 클리어 처리</button></div></div>` : ""}
     </div>`;
@@ -833,7 +975,7 @@ function renderZone(id){
 
 function qCard(z, su, st, it, k){
   const solved = !!st.solved[k], key = `z|${z.id}|${k}`;
-  const got = solved ? `<div class="got">${ic("unlock")}단서 획득: ${CIRC[su.pos[k]]}번째 자리 = ${tok(su.type, su.code[su.pos[k]])}</div>` : "";
+  const got = solved ? `<div class="got">${ic("unlock")}단서 획득: ${su.pos[k]+1}번째 자리 = ${tok(su.type, su.code[su.pos[k]])}</div>` : "";
   if(it.kind === "ev") return evCard(z, st, su, key, solved, got, `q${k}`);
   const q = z.pool[it.i], hd = qHead(q);
   return `<div class="q ${solved?"solved":""}" id="q${k}">
@@ -849,7 +991,7 @@ function evCard(z, st, su, key, solved, got, elId){
       <div class="row2"><button class="btn ghost" data-act="coopswap">QR 교환 모드</button></div>
       <div class="ans"><input class="field" data-key="${key}" data-in placeholder="조각을 모두 이어 붙인 답" autocomplete="off"><button class="btn" data-key="${key}" data-check>확인</button></div><div class="msg" data-msg="${key}"></div>`;
     return `<div class="q ev ${solved?"solved":""}" id="${elId}">
-      <div class="no">${ROOMS ? "협동 스테이션 · 보너스" : "팀 미션"} · ${e.size}명이 함께</div>
+      <div class="no">${ROOMS ? "협동 스테이션" : "팀 미션"}, ${e.size}명이 함께</div>
       <div class="tx">${esc(e.title)}</div>
       <div class="small" style="line-height:1.6;margin-top:6px;color:var(--muted)">${live ? `한 명이 <b>내 QR 보여 주기</b>로 방을 열고, 친구가 <b>친구 QR 찍기</b>로 들어와요. 방 안에서는 사람마다 다른 단서가 보여서 말로 맞춰야 풀려요.` : esc(e.text)}</div>
       ${solved ? got + (S.pts["coop:"+z.id] !== undefined ? `<div class="small muted" style="margin-top:6px">협동 성공 +${SC.coop}점</div>` : "") :
@@ -907,8 +1049,8 @@ function registerZoneQ(z, su, st, it, k){
 /* ---------- 탈출문 ---------- */
 function openDoor(id){
   const z = zoneById(id), su = zoneSetup(z), st = zstate(id), L = LOCKS[su.type];
-  const clueRow = `<div class="cluerow">${st.found.map(k => `<span>${CIRC[su.pos[k]]}번째 = <b>${tok(su.type, su.code[su.pos[k]])}</b></span>`).join("")}</div>`;
-  const head = `<h3>${ic("door")}${esc(z.name)} · ${L.name}</h3><p class="small muted" style="margin:6px 0 0;line-height:1.5">${L.how}</p>${clueRow}`;
+  const clueRow = `<div class="cluerow">${st.found.map(k => `<span>${su.pos[k]+1}번째 = <b>${tok(su.type, su.code[su.pos[k]])}</b></span>`).join("")}</div>`;
+  const head = `<h3>${ic("door")}${esc(z.name)} ${L.name}</h3><p class="small muted" style="margin:6px 0 0;line-height:1.5">${L.how}</p>${clueRow}`;
   const check = (val, el, reset) => {
     if(val.join("|") === su.code.join("|")){ closeSheet(); doEscape(id); return; }
     const s = el.querySelector(".slots,.dials"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake");
@@ -917,11 +1059,12 @@ function openDoor(id){
   };
   if(su.type === "dial"){
     const v = Array(su.n).fill(0);
-    sheet(`${head}<div class="dials">${v.map((_,i) => `<div class="dial"><button data-up="${i}" aria-label="${i+1}번째 올리기">▲</button><div class="v" id="dv${i}">0</div><button data-dn="${i}" aria-label="${i+1}번째 내리기">▼</button><div class="small muted">${CIRC[i]}</div></div>`).join("")}</div>
+    sheet(`${head}<div class="dials">${v.map((_,i) => `<div class="dial"><button data-up="${i}" aria-label="${i+1}번째 올리기">${ic("up")}</button><div class="v" id="dv${i}">0</div><button data-dn="${i}" aria-label="${i+1}번째 내리기">${ic("down")}</button><div class="small">${i+1}번째</div></div>`).join("")}</div>
       <button class="btn" id="dopen">열기</button><button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el => {
-      const draw = () => v.forEach((x,i) => el.querySelector("#dv"+i).textContent = x);
-      el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { v[+b.dataset.up] = (v[+b.dataset.up]+1)%10; draw(); });
-      el.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { v[+b.dataset.dn] = (v[+b.dataset.dn]+9)%10; draw(); });
+      const draw = (i, dir) => v.forEach((x,j) => { const e = el.querySelector("#dv"+j); e.textContent = x; e.dataset.p = (x+9)%10; e.dataset.n = (x+1)%10; if(j === i){ e.classList.remove("up","dn"); void e.offsetWidth; e.classList.add(dir); buzz(8); } });
+      draw();
+      el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { v[+b.dataset.up] = (v[+b.dataset.up]+1)%10; draw(+b.dataset.up, "up"); });
+      el.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { v[+b.dataset.dn] = (v[+b.dataset.dn]+9)%10; draw(+b.dataset.dn, "dn"); });
       el.querySelector("#dopen").onclick = () => check(v.map(String), el, () => {});
     });
     return;
@@ -936,7 +1079,7 @@ function openDoor(id){
   let typed = [];
   sheet(`${head}<div class="slots"></div>
     <div class="keys ${su.type === "arrow" ? "k4" : ""}">${keys.map(k => `<button data-kk="${k.id}" aria-label="${su.type==="color" ? COLORS[k.t][0] : esc(k.t)}">${tok(su.type, k.t, true)}</button>`).join("")}</div>
-    <div class="keys" style="grid-template-columns:1fr 1fr;margin-top:8px"><button data-kc="c" style="font-size:16px">지우기</button><button data-kc="b" style="font-size:16px">⌫ 한 칸</button></div>
+    <div class="keys" style="grid-template-columns:1fr 1fr;margin-top:8px"><button data-kc="c" style="font-size:16px">지우기</button><button data-kc="b" style="font-size:16px">${ic("del")}한 칸</button></div>
     <button class="btn ghost" data-close style="margin-top:12px">닫기</button>`, el => {
     const draw = () => {
       el.querySelector(".slots").innerHTML = [...Array(su.n)].map((_,i) => `<div class="${typed[i] ? "f" : ""}">${typed[i] ? tok(su.type, typed[i].t) : ""}</div>`).join("");
@@ -963,9 +1106,9 @@ function doEscape(id, manual){
   const canVote = (z.posters||[]).length && S.pts["vote:"+id] === undefined;
   document.documentElement.style.setProperty("--z", z.color);
   const d = document.createElement("div"); d.className = "full win";
-  d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">탈출 성공</div>
-    <div class="plus">+${clearPts()}점${all ? ` · 올클리어 +${SC.allClear}점` : ""}</div>
-    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>최종 탈출 성공!</b>" : (left ? `최종 탈출까지 교실 ${left}곳` : "교실은 모두 탈출!") + (coopLeft ? `${left ? ", " : "<br>"}협동 미션 ${coopLeft}개가 남았어요` : "")}</div>
+  d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">탈출 성공</div>${ROOMS ? "" : flags("big", id)}
+    <div class="plus">+${clearPts()}점${all ? `, 올클리어 +${SC.allClear}점` : ""}</div>
+    <div class="sub">${esc(z.name)}${josa(z.name)} 탈출했어요.<br>${all ? (ROOMS ? "<b>최종 탈출 성공!</b>" : "<b>모든 존을 탈출했어요!</b>") : ROOMS ? (left ? `최종 탈출까지 교실 ${left}곳` : "교실은 모두 탈출!") + (coopLeft ? `${left ? ", " : "<br>"}협동 미션 ${coopLeft}개가 남았어요` : "") : `남은 존 ${G.zones.length - clearedCount()}개`}</div>
     ${canVote ? `<button class="btn gold" id="wv">${ic("vote")}인기 포스터 투표하고 +${SC.vote}점</button>` : ""}
     <button class="btn light" id="wn">${all ? "탈출 인증서 보기" : "지도로 돌아가기"}</button></div>`;
   document.body.appendChild(d);
@@ -1130,7 +1273,7 @@ function openRoom(z, code){
   const d = document.createElement("div"); d.className = "mg room"; d.id = "roomv"; document.body.appendChild(d); setFab(false);
   const R = ROOM = { z, code, ws:null, state:null, tries:0, closed:false, msg:"", wrongAt:0, timer:null };
   const st = zstate(z.id);
-  const head = sub => `<div class="mghead"><button class="back" data-rx="close">닫기</button><span class="small muted">${esc(z.name)} · 협동 미션</span></div>${sub}`;
+  const head = sub => `<div class="mghead"><button class="back" data-rx="close">닫기</button><span class="small muted">${esc(z.name)} 협동 미션</span></div>${sub}`;
   const draw = () => {
     const s = R.state;
     if(R.error){
@@ -1139,7 +1282,7 @@ function openRoom(z, code){
         <p class="small muted">QR 교환 모드는 인터넷이 없어도 돼요. 서로의 QR을 찍어 조각을 모으면 풀려요.</p>`)}</div>`;
       return;
     }
-    if(!s){ d.innerHTML = `<div class="inner">${head(`<h2 class="rt">방에 연결하는 중…</h2><p class="lead">${R.tries > 1 ? `다시 연결하는 중 (${R.tries}번째)` : "잠시만 기다려 주세요."}</p>`)}</div>`; return; }
+    if(!s){ d.innerHTML = `<div class="inner">${head(`<h2 class="rt">방에 연결하는 중...</h2><p class="lead">${R.tries > 1 ? `다시 연결하는 중 (${R.tries}번째)` : "잠시만 기다려 주세요."}</p>`)}</div>`; return; }
     const seats = [...Array(s.max)].map((_, i) => { const m = s.members[i];
       return `<li class="seat ${m ? (m.online ? "on" : "away") : ""} ${m && m.me ? "me" : ""}"><span class="sn">${CIRC[i]}</span><span>${m ? esc(m.name) + (m.me ? " (나)" : "") : "빈 자리"}</span></li>`; }).join("");
     if(s.phase === "lobby"){
@@ -1186,7 +1329,7 @@ function openRoom(z, code){
         R.state = m; R.code = m.code; st.room = { code:m.code, at:Date.now() }; save();
         if(was === "lobby" && m.phase === "play") buzz([40,40,40]);
         R.msg = ""; draw();
-      } else if(m.t === "wrong"){ R.msg = `${m.by} 님이 넣은 “${m.v}”는 아니에요.`; R.msgBad = true; buzz(200); draw(); const s2 = d.querySelector(".clueset"); if(s2){ s2.classList.remove("shake"); void s2.offsetWidth; s2.classList.add("shake"); } }
+      } else if(m.t === "wrong"){ R.msg = `${m.by} 님이 넣은 '${m.v}'는 아니에요.`; R.msgBad = true; buzz(200); draw(); const s2 = d.querySelector(".clueset"); if(s2){ s2.classList.remove("shake"); void s2.offsetWidth; s2.classList.add("shake"); } }
       else if(m.t === "toast"){ toast(m.msg); }
       else if(m.t === "error"){ R.fatal = true; fail(m.msg); }
       else if(m.t === "win"){
@@ -1224,8 +1367,8 @@ function celebrateCoop(z, team, fresh){
   const fin = ROOMS && fresh && finalOk() && S.allAt && Date.now() - S.allAt < 5000;
   const d = document.createElement("div"); d.className = "full win coopwin";
   d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">협동 성공</div>
-    ${fresh ? `<div class="plus">+${SC.coop}점${ROOMS ? "" : " · 단서 1개"}</div>` : ""}
-    <div class="sub">${team && team.length ? esc(team.join(" · ")) + "<br>" : ""}${ROOMS ? `${esc(z.name)} 협동 스테이션 미션을 함께 풀었어요.` : `함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.`}</div>
+    ${fresh ? `<div class="plus">+${SC.coop}점${ROOMS ? "" : ", 단서 1개"}</div>` : ""}
+    <div class="sub">${team && team.length ? esc(team.join(", ")) + "<br>" : ""}${ROOMS ? `${esc(z.name)} 협동 스테이션 미션을 함께 풀었어요.` : `함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.`}</div>
     ${fin ? `<div class="sub"><b>최종 탈출 성공!</b> +${SC.allClear}점</div>` : ""}
     <button class="btn light" id="cw">${fin ? "탈출 인증서 보기" : ROOMS ? "교실로 돌아가기" : "존으로 돌아가기"}</button></div>`;
   document.body.appendChild(d);
@@ -1240,7 +1383,7 @@ function openSwap(z){
   const d = document.createElement("div"); d.className = "mg room"; document.body.appendChild(d); setFab(false);
   const draw = () => {
     const have = Object.keys(st.pieces).length;
-    d.innerHTML = `<div class="inner"><div class="mghead"><button class="back" id="sx">닫기</button><span class="small muted">${esc(z.name)} · QR 교환 모드</span></div>
+    d.innerHTML = `<div class="inner"><div class="mghead"><button class="back" id="sx">닫기</button><span class="small muted">${esc(z.name)} QR 교환 모드</span></div>
       <h2 class="rt">서로의 QR을 찍어 조각을 모으세요</h2>
       <p class="lead">조각 번호가 다른 친구 ${e.size - 1}명과 QR을 주고받으면 ${CIRC.slice(0, e.size).join("")} 조각이 모두 모여 풀려요. 인터넷이 없어도 돼요.</p>
       <div class="qrbox">${qrSvg(teamLink(z, null))}</div>
@@ -1374,7 +1517,7 @@ function openCodeInput(){
       }
       S.codeWrong = 0;
       const key = f.kind + ":" + SEAL.codeKey(f.p.code);
-      if(S.pts[key] !== undefined){ res.innerHTML = `<span class="muted">이미 찾은 코드예요 · ${esc(f.p.name)}</span>`; inp.value = ""; return; }
+      if(S.pts[key] !== undefined){ res.innerHTML = `<span class="muted">이미 찾은 코드예요, ${esc(f.p.name)}</span>`; inp.value = ""; return; }
       let msg;
       if(f.kind === "hid"){
         addPts(key, SC.hidden, { type:"hidden", zone:f.z.id, zoneName:f.z.name, item:f.p.name });
@@ -1445,7 +1588,7 @@ function openSurprise(){
   const draw = el => {
     el.querySelector("#sbody").innerHTML = `<div class="tx" style="font-size:17px;font-weight:600;line-height:1.5">${esc(m.q)}</div>${hd.where}${qInputs(m, key, dis, `${S.player.sid}|${z.id}|sur${n}`)}${hd.ans}`;
   };
-  sheet(`<div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">${ic("bolt")}돌발 미션 · ${esc(z.name)}</h3><span class="timer" data-countdown>${mmss(st.sur.active.deadline - Date.now())}</span></div>
+  sheet(`<div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">${ic("bolt")}${esc(z.name)} 돌발 미션</h3><span class="timer" data-countdown>${mmss(st.sur.active.deadline - Date.now())}</span></div>
     <p class="small muted" style="margin:6px 0 0">시간 안에 풀면 +${SC.surprise}점</p>
     <div id="sbody" style="margin-top:12px"></div>
     <button class="btn ghost" data-close style="margin-top:14px">닫기 (시간은 계속 흘러요)</button>`, el => {
@@ -1487,7 +1630,7 @@ function openMini(id){
       <button class="btn" id="mgx" style="margin-top:16px">돌아가기</button></div>`;
     d.querySelector("#mgx").onclick = () => { d.remove(); render(); };
   };
-  const header = sub => `<div style="display:flex;align-items:center;gap:10px"><button class="back" id="mgq">← 그만하기</button><span class="small muted" style="margin-left:auto">${esc(z.name)} · ${first ? `최대 ${SC.miniMax}점` : "연습"}</span></div><h2 style="margin-top:6px">${sub}</h2>`;
+  const header = sub => `<div style="display:flex;align-items:center;gap:10px"><button class="back" id="mgq">${ic("back")}그만하기</button><span class="small muted" style="margin-left:auto">${esc(z.name)}, ${first ? `최대 ${SC.miniMax}점` : "연습"}</span></div><h2 style="margin-top:6px">${sub}</h2>`;
   const bindQuit = () => d.querySelector("#mgq").onclick = () => { clearInterval(timer); d.remove(); render(); };
   let timer = null;
   if(mg.type === "memory"){
@@ -1497,7 +1640,7 @@ function openMini(id){
     bindQuit();
     const draw = () => {
       d.querySelector("#mem").innerHTML = cards.map((c,ix) => { const up = open.includes(ix) || hit.has(c.i); return `<button data-c="${ix}" class="${up ? (hit.has(c.i) ? "hit" : "") : "back"}" ${hit.has(c.i)?"disabled":""}>${up ? esc(c.t) : ""}</button>`; }).join("");
-      d.querySelector("#mtr").textContent = `시도 ${tries}번 · 맞춘 짝 ${hit.size}/${mg.pairs.length}`;
+      d.querySelector("#mtr").textContent = `시도 ${tries}번, 맞춘 짝 ${hit.size}/${mg.pairs.length}`;
       d.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
         const ix = +b.dataset.c; if(lock || open.includes(ix) || hit.has(cards[ix].i)) return;
         open.push(ix); draw();
@@ -1541,17 +1684,17 @@ function renderScore(){
     const st = S.zones[z.id], su = zoneSetup(z);
     const sres = st && st.sur ? Object.values(st.sur.res) : [];
     const pH = (z.posters||[]).map(p => `<div class="${S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
-    const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${ic("mic")}${esc(p.name)}</div>`).join("");
-    return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="width:12px;height:12px;border-radius:4px;background:${z.color};display:inline-block"></b><b style="font-size:17px">${esc(z.name)}</b>
-      <span class="small muted" style="margin-left:auto">${zoneDone(z.id) ? "탈출 ✓" : "탈출 전"} · 돌발 ${sres.filter(x=>x==="ok").length}/${su.sur.length} · 투표 ${S.pts["vote:"+z.id] !== undefined ? "✓" : "-"} · 미니 ${S.pts["mini:"+z.id] ?? "-"}</span></div>
+    const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
+    return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="width:12px;height:12px;border-radius:4px;background:${z.color};display:inline-block"></b><b style="font-size:17px">${esc(z.name)}</b></div>
+      <div class="zstat"><span>탈출<b>${zoneDone(z.id) ? "완료" : "아직"}</b></span><span>돌발 미션<b>${sres.filter(x=>x==="ok").length}/${su.sur.length}</b></span><span>투표<b>${S.pts["vote:"+z.id] !== undefined ? "완료" : "아직"}</b></span><span>미니게임<b>${S.pts["mini:"+z.id] !== undefined ? S.pts["mini:"+z.id] + "점" : "아직"}</b></span></div>
       ${pH ? `<div class="small muted" style="margin-top:12px">${ic("search")}숨은 코드 도감 (${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length})</div><div class="dex">${pH}</div>` : ""}
       ${pB ? `<div class="small muted" style="margin-top:12px">${ic("mic")}발표 듣기</div><div class="dex">${pB}</div>` : ""}</div>`;
   }).join("");
   $app.innerHTML = topBar() + `
-    <button class="back" data-act="home" style="margin-top:8px">← 지도로</button>
+    <button class="back" data-act="home" style="margin-top:8px">${ic("back")}지도로</button>
     <div class="card" style="text-align:center"><div class="small muted">내 점수</div><div class="scorebig">${total()}</div>
-      <div class="brk narrow" style="text-align:left">${rows.map(r => `<span>${r[0]}</span><b>${r[1]}점</b>`).join("")}</div>
-      <p class="small muted" style="margin:12px 0 0">아직 못 찾은 포스터와 부스가 회색으로 보여요. 찾아가 보세요!</p></div>
+      <div class="brk narrow" style="text-align:left">${rows.map(r => `<span class="${r[1] ? "" : "zero"}">${r[0]}</span><b class="${r[1] ? "" : "zero"}">${r[1]}점</b>`).join("")}</div>
+      <p class="small muted" style="margin:12px 0 0">아래에서 점선 동그라미인 곳이 아직 못 찾은 포스터와 부스예요.</p></div>
     ${zones}`;
 }
 
@@ -1560,15 +1703,15 @@ function renderFinal(){
   $app.innerHTML = topBar() + `<div class="narrow">
     <div class="cert">
       <img class="emb" src="img/logo-seal.png" alt="" width="72" height="72">
-      <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>
+      <div style="font-weight:800;font-size:20px;margin-top:8px">최종 탈출 인증서</div>${flags("big")}
       <div class="who">${esc(S.player.sid)} ${esc(S.player.name)}</div>
-      <div class="muted" style="margin-top:4px">${esc(S.player.group)}조 · 5개 존 모두 탈출 · ${fmtSec(sec)}</div>
+      <div class="muted" style="margin-top:4px">${esc(S.player.group)}조, 5개 존 모두 탈출, ${fmtSec(sec)}</div>
       <div style="font-size:40px;font-weight:800;color:#8A6A1C;margin-top:10px">${total()}점</div>
       <div class="muted small" style="margin-top:10px">인증 코드</div>
       <div class="code">${verifyCode("ALL")}</div>
       <div class="muted small" style="margin-top:8px">${S.allAt ? new Date(S.allAt).toLocaleString("ko-KR") : ""}</div>
     </div>
-    <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요. 인증 코드는 기록 시트의 코드와 같아야 해요.<br>숨은 코드·발표 코드를 더 모으면 점수는 계속 올라가요!</p>
+    <p class="small muted" style="text-align:center;line-height:1.6">이 화면을 선생님께 보여 주세요. 인증 코드는 기록 시트의 코드와 같아야 해요.<br>숨은 코드나 발표 코드를 더 모으면 점수는 계속 올라가요!</p>
     <button class="btn ghost" data-act="score">내 도감 보기</button><div style="height:8px"></div>
     <button class="btn ghost" data-act="home">지도로 돌아가기</button></div>`;
 }
@@ -1602,10 +1745,10 @@ function adminTap(){
           <button class="btn ghost small" id="ans">${showAnswers ? "정답 숨기기" : "정답 보기 (테스트용)"}</button>
           <button class="btn ghost small" id="surnow">돌발 미션 지금 띄우기</button>
           <button class="btn ghost small" id="resend">기록 다시 보내기</button>
-          ${G.sealed ? `<p class="small muted">코드 스티커·정답표는 PC 폴더의 print.html 에서 인쇄해요 (공개 주소에는 정답이 없어요).</p>` : `<a class="btn ghost small" href="print.html" target="_blank" rel="noopener" style="text-decoration:none">코드 스티커·정답표 인쇄</a>`}
+          ${G.sealed ? `<p class="small muted">코드 스티커, 정답표는 PC 폴더의 print.html 에서 인쇄해요 (공개 주소에는 정답이 없어요).</p>` : `<a class="btn ghost small" href="print.html" target="_blank" rel="noopener" style="text-decoration:none">코드 스티커, 정답표 인쇄</a>`}
           <button class="btn ghost small" id="reset" style="color:var(--bad)">이 기기 초기화</button>
         </div></div>
-        <p class="small muted" style="margin-top:12px;line-height:1.6">‘정답 보기’를 켜고 존에 들어가면 ‘이 존 클리어 처리’ 버튼도 보여요. ‘돌발 미션 지금 띄우기’는 지금 보고 있는 존(없으면 첫 존)의 미션을 바로 띄워요.</p>
+        <p class="small muted" style="margin-top:12px;line-height:1.6">'정답 보기'를 켜고 존에 들어가면 '이 존 클리어 처리' 버튼도 보여요. '돌발 미션 지금 띄우기'는 지금 보고 있는 존(없으면 첫 존)의 미션을 바로 띄워요.</p>
         <button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el2 => {
         el2.querySelector("#ans").onclick = () => { showAnswers = !showAnswers; closeSheet(); render(); };
         el2.querySelector("#resend").onclick = () => { flush(); toast("전송을 다시 시도했어요"); };
@@ -1636,7 +1779,7 @@ $app.addEventListener("click", e => {
   else if(act === "coopback") openRoom(zoneById(view.id), a.dataset.room);
   else if(act === "coopscan") scanToJoin(zoneById(view.id));
   else if(act === "coopswap") openSwap(zoneById(view.id));
-  else if(act === "forceclear"){ const id = view.id; ask("이 존을 클리어 처리할까요? 기록에 ‘수동’으로 남아요.", "클리어 처리", () => doEscape(id, true)); }
+  else if(act === "forceclear"){ const id = view.id; ask("이 존을 클리어 처리할까요? 기록에 '수동'으로 남아요.", "클리어 처리", () => doEscape(id, true)); }
   else if(act === "zoom"){ const i = document.getElementById("mapinner"); i.classList.toggle("big"); a.textContent = i.classList.contains("big") ? "축소" : "확대"; }
 });
 
@@ -1644,7 +1787,7 @@ window.__game = { zoneById, zoneSetup, zoneDone, zstate, doEscape, tick, total, 
 if("serviceWorker" in navigator && location.protocol === "https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 /* ---------- 물방울 연출 ----------
    1) 누른 자리에서 물방울이 퍼짐 (transform·opacity 만 써서 싼 폰도 부드러움)
-   2) 크롬 계열(안드로이드 크롬·삼성 인터넷) + 넉넉한 폰에서만: 상단 막대·코드 입력 버튼 뒤가 물방울 렌즈처럼 굴절돼 보임.
+   2) 크롬 계열(안드로이드 크롬·삼성 인터넷) + 넉넉한 폰에서만: 코드 입력 버튼 뒤가 물방울 렌즈처럼 굴절돼 보임.
       아이폰 사파리는 이 기능이 없어 흐린 유리로 보입니다. (nikdelvin/liquid-glass 의 변위 지도 방식, MIT) */
 const Liquid = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1680,7 +1823,7 @@ const Liquid = (() => {
        <feDisplacementMap in="SourceGraphic" in2="m" scale="${strength}" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`) + "#d");
     return cache.get(key);
   };
-  const SPEC = [[".fab", 26, 10, 40, 6], [".top", 0, 8, 34, 10]];
+  const SPEC = [[".fab", 26, 10, 40, 6]];
   let raf = 0;
   function apply(){
     raf = 0;
