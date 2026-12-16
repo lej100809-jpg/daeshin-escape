@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 import subprocess as _sp, json as _json, pathlib as _pl
 PLAIN_JS = ""
 # 이 시험은 예전 존 방식(존 5개)으로 돌림: 교실 목록(rooms)을 빼고 시작
-ZONES_JS = "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){delete v.rooms;this.__g=v}});"
+ZONES_JS = "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){delete v.rooms;v.serverUrl=\"\";this.__g=v}});"
 if os.environ.get("SEALED"):
     _q = _pl.Path(__file__).resolve().parent.parent / "app" / "questions.js"
     _g = _sp.run(["node", "-e", "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(JSON.stringify(window.GAME))", str(_q)], capture_output=True, text=True, check=True).stdout

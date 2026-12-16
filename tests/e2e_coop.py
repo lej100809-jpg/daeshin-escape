@@ -33,7 +33,7 @@ def ok(c, m):
 
 def init_script(server):
     # questions.js 가 GAME 을 만들 때 serverUrl 을 끼워 넣음 (파일은 그대로)
-    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;this.__g=v}});" % json.dumps(server)
+    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;delete v.rooms;this.__g=v}});" % json.dumps(server)
 
 async def launch(p, cam=None):
     args = ["--use-fake-ui-for-media-stream"]
