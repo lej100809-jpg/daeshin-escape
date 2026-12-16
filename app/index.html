@@ -482,7 +482,7 @@ function zoneSetup(z){
   const r = rng(hash(seed));
   const picked = shuffle(z.pool.map((_,i)=>i), r).slice(0, z.pick);
   const items = picked.map(i => ({ kind:"q", i }));
-  if (z.event) items.push({ kind:"ev" });
+  if (z.event && !ROOMS) items.push({ kind:"ev" });   // 교실 방식에서는 협동 미션이 자물쇠와 따로 (보너스)
   const n = items.length;
   let type = lockType(z), code;
   if(type === "word"){
@@ -702,6 +702,13 @@ function renderLogin(){
   };
 }
 
+function coopHome(){
+  const zs = G.zones.filter(z => z.event); if(!zs.length) return "";
+  const n = zs.filter(z => S.pts["coop:"+z.id] !== undefined).length;
+  return `<div class="card coophome"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${ic("spark")}내 협동 미션</b><span class="small ${n === zs.length ? "" : "muted"}">${n} / ${zs.length} 성공</span></div>
+    <p class="small muted" style="margin:6px 0 10px;line-height:1.55">협동 스테이션에 가면 거기 있는 친구와 QR로 바로 팀을 만들어요. 하나에 +${SC.coop}점.</p>
+    <div class="rl">${zs.map(z => { const done = S.pts["coop:"+z.id] !== undefined; return `<button class="rc ${done ? "done" : ""}" data-zone="${esc(z.id)}" style="--ac:${z.color}"><span class="rn">${esc(z.name)}</span><span class="rs">${done ? `${ic("check")}성공` : `${z.event.size === 2 ? "짝 미션" : z.event.size + "인 파티"}`}</span></button>`; }).join("")}</div></div>`;
+}
 async function renderHome(){
   const nz = nextZone();
   const fixed = G.orderMode === "fixed";
@@ -737,7 +744,7 @@ async function renderHome(){
       <div class="legend">${G.areas.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
       <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반의 포스터와 문제가 열려요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
     </div>
-    ${ROOMS ? `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
+    ${ROOMS ? coopHome() + `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
     <details class="card help"><summary style="font-weight:600">게임 방법 · 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
       ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출하면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
       <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
@@ -790,6 +797,7 @@ function renderZone(id){
       <p class="small muted" style="margin:10px 0 0">탈출문은 <b>①→${CIRC[su.n-1]} 자리 순서</b>로 맞춰야 열려요.</p>
     </div>
     <div class="qs">${seenAll(z) || st.found.length ? su.items.map((it,k) => qCard(z, su, st, it, k)).join("") : `<div class="q gate"><div class="no">${ic("lock")}문제 ${su.items.length}개</div><div class="tx">위 포스터를 모두 보면 열려요. (${(z.guide||[]).filter(p => S.seen && S.seen[p.id]).length}/${(z.guide||[]).length})</div></div>`}
+      ${ROOMS && z.event ? coopCard(z, st, su) : ""}
       ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임 · ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
         <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점!`}</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
@@ -805,19 +813,28 @@ function renderZone(id){
     ${showAnswers && !zoneDone(id) ? `<div class="card admin"><b>선생님 메뉴</b><div class="row"><button class="btn ghost small" data-act="forceclear">${ROOMS ? "이 반" : "이 존"} 클리어 처리</button></div></div>` : ""}
     </div>`;
   su.items.forEach((it,k) => registerZoneQ(z, su, st, it, k));
+  if(ROOMS && z.event) registerCoopBonus(z);
 }
 
 function qCard(z, su, st, it, k){
   const solved = !!st.solved[k], key = `z|${z.id}|${k}`;
   const got = solved ? `<div class="got">${ic("unlock")}단서 획득: ${CIRC[su.pos[k]]}번째 자리 = ${tok(su.type, su.code[su.pos[k]])}</div>` : "";
-  if(it.kind === "ev"){
+  if(it.kind === "ev") return evCard(z, st, su, key, solved, got, `q${k}`);
+  const q = z.pool[it.i], hd = qHead(q);
+  return `<div class="q ${solved?"solved":""}" id="q${k}">
+    <div class="no">문제 ${k+1} <span class="ty">${TYPE_LABEL[q.type] || "문제"}</span></div>
+    <div class="tx">${esc(q.q)}</div>${hd.where}
+    ${solved ? got : qInputs(q, key, st.dis[k], `${S.player.sid}|${z.id}|${it.i}|opt`)}${hd.ans}</div>`;
+}
+
+function evCard(z, st, su, key, solved, got, elId){
     const e = z.event, live = online(), room = st.room && Date.now() - st.room.at < 14*60000 ? st.room.code : null;
     const ans = showAnswers ? `<div class="ansv">정답: ${esc(e.pieces.join(""))}</div>` : "";
     const manual = `<div class="piece"><div><div class="k">내 조각</div><div class="k" style="color:var(--text)">${CIRC[su.piece]} / ${e.size}</div></div><div class="v">${esc(e.pieces[su.piece])}</div></div>
       <div class="row2"><button class="btn ghost" data-act="coopswap">QR 교환 모드</button></div>
       <div class="ans"><input class="field" data-key="${key}" data-in placeholder="조각을 모두 이어 붙인 답" autocomplete="off"><button class="btn" data-key="${key}" data-check>확인</button></div><div class="msg" data-msg="${key}"></div>`;
-    return `<div class="q ev ${solved?"solved":""}" id="q${k}">
-      <div class="no">팀 미션 · ${e.size}명이 함께</div>
+    return `<div class="q ev ${solved?"solved":""}" id="${elId}">
+      <div class="no">${ROOMS ? "협동 스테이션 · 보너스" : "팀 미션"} · ${e.size}명이 함께</div>
       <div class="tx">${esc(e.title)}</div>
       <div class="small" style="line-height:1.6;margin-top:6px;color:var(--muted)">${live ? `한 명이 <b>내 QR 보여 주기</b>로 방을 열고, 친구가 <b>친구 QR 찍기</b>로 들어와요. 방 안에서는 사람마다 다른 단서가 보여서 말로 맞춰야 풀려요.` : esc(e.text)}</div>
       ${solved ? got + (S.pts["coop:"+z.id] !== undefined ? `<div class="small muted" style="margin-top:6px">협동 성공 +${SC.coop}점</div>` : "") :
@@ -827,13 +844,15 @@ function qCard(z, su, st, it, k){
         : manual}
       ${ans}</div>`;
   }
-  const q = z.pool[it.i], hd = qHead(q);
-  return `<div class="q ${solved?"solved":""}" id="q${k}">
-    <div class="no">문제 ${k+1} <span class="ty">${TYPE_LABEL[q.type] || "문제"}</span></div>
-    <div class="tx">${esc(q.q)}</div>${hd.where}
-    ${solved ? got : qInputs(q, key, st.dis[k], `${S.player.sid}|${z.id}|${it.i}|opt`)}${hd.ans}</div>`;
+// 교실 방식: 협동 스테이션 교실의 보너스 카드 (자물쇠 단서와 상관없음)
+function coopCard(z, st, su){
+  const solved = S.pts["coop:"+z.id] !== undefined;
+  return evCard(z, st, su, `z|${z.id}|ev`, solved, solved ? `<div class="got">${ic("check")}협동 성공 +${SC.coop}점</div>` : "", "qev");
 }
-
+function registerCoopBonus(z){
+  const key = `z|${z.id}|ev`;
+  H[key] = { answer(val){ if(norm(val) === norm(z.event.pieces.join(""))){ if(coopSolve(z, "qr")) celebrateCoop(z, null, true); else render(); } else setMsg(key, "아직 아니에요. 조각을 순서대로 이어 붙였는지 확인해 보세요"); } };
+}
 function registerZoneQ(z, su, st, it, k){
   const key = `z|${z.id}|${k}`;
   const q = it.kind === "q" ? z.pool[it.i] : null;
@@ -964,15 +983,11 @@ function assignRooms(rooms){
   const seed = `${S.player.sid}|${G.salt}|alloc`;
   const q = GC.allocate(rooms, G.totalQuestions || 100, rng(hash(seed)), S.pick || {});
   const out = rooms.filter(z => q[z.id] > 0).map(z => Object.assign(z, { pick: q[z.id] }));
-  for(const a of G.areas){
-    if(!a.event) continue;
-    const rs = out.filter(z => z.area === a.id); if(!rs.length) continue;
-    const fixed = rs.find(z => S.zones[z.id] && S.zones[z.id].evRoom);
-    const free = rs.filter(z => !(S.zones[z.id] && S.zones[z.id].enteredAt));   // 이미 들어간 교실에는 새로 붙이지 않음 (단서 수가 바뀌니까)
-    if(!fixed && !free.length){ rs.forEach(z => delete z.event); continue; }
-    const pickId = fixed ? fixed.id : free[hash(seed + "|ev|" + a.id) % free.length].id;
-    rs.forEach(z => { if(z.id !== pickId) delete z.event; });
-  }
+  // 협동 미션: 정해진 협동 스테이션 교실에서만 (모든 학생이 같은 곳이라 짝을 찾기 쉬움)
+  const st8 = G.coopStations || {};
+  let cands = out.filter(z => z.event && st8[z.area] === z.id).map(z => z.id);
+  cands = shuffle(cands, rng(hash(seed + "|coop"))).slice(0, G.coopPerStudent ?? cands.length);
+  out.forEach(z => { if(!cands.includes(z.id)) delete z.event; });
   // 돌발 미션: 교실 4곳 중 1곳 꼴로 한 번씩 (모든 교실에서 뜨면 너무 많음)
   out.forEach(z => { z.surCount = hash(seed + "|sur|" + z.id) % 4 === 0 ? 1 : 0; });
   return out;
@@ -985,7 +1000,7 @@ function applyContent(){
 function freezeZone(id){
   S.frozen = S.frozen || {};
   const z = zoneById(id), all = ((CONTENT && CONTENT.zones) || {});
-  if(ROOMS && z){ S.pick = S.pick || {}; if(S.pick[id] === undefined) S.pick[id] = z.pick; if(z.event) zstate(id).evRoom = true; }
+  if(ROOMS && z){ S.pick = S.pick || {}; if(S.pick[id] === undefined) S.pick[id] = z.pick; }
   if(!S.frozen[id]) S.frozen[id] = ROOMS ? (all[z && z.area] || []).filter(p => p.room === id) : (all[id] || []);
 }
 async function fetchContent(){
@@ -1087,7 +1102,8 @@ function qrSvg(text, dark){
 function evIndex(z){ return zoneSetup(z).items.findIndex(it => it.kind === "ev"); }
 function coopSolve(z, how, proof, team){
   const st = zstate(z.id), su = zoneSetup(z), k = evIndex(z);
-  if(k < 0 || st.solved[k]) return false;
+  if(k < 0){ if(!ROOMS || !z.event) return false; st.room = null; save(); const fresh = addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true); if(fresh) buzz([60,40,120]); return fresh; }
+  if(st.solved[k]) return false;
   st.solved[k] = true; if(!st.found.includes(k)) st.found.push(k); st.room = null; save();
   addPts("coop:" + z.id, SC.coop, { type:"coop", zone:z.id, zoneName:z.name, item: how === "room" ? `협동 방 (${(team||[]).join(", ")})` : "QR 교환", proof: proof || "" }, true);
   buzz([60,40,120]);
@@ -1195,8 +1211,8 @@ function openRoom(z, code){
 function celebrateCoop(z, team, fresh){
   const d = document.createElement("div"); d.className = "full win coopwin";
   d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">협동 성공</div>
-    ${fresh ? `<div class="plus">+${SC.coop}점 · 단서 1개</div>` : ""}
-    <div class="sub">${team && team.length ? esc(team.join(" · ")) + "<br>" : ""}함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.</div>
+    ${fresh ? `<div class="plus">+${SC.coop}점${ROOMS ? "" : " · 단서 1개"}</div>` : ""}
+    <div class="sub">${team && team.length ? esc(team.join(" · ")) + "<br>" : ""}${ROOMS ? `${esc(z.name)} 협동 스테이션 미션을 함께 풀었어요.` : `함께 푼 단서가 ${esc(z.name)} 자물쇠에 들어갔어요.`}</div>
     <button class="btn light" id="cw">존으로 돌아가기</button></div>`;
   document.body.appendChild(d);
   d.querySelector("#cw").onclick = () => { d.remove(); view = { name:"zone", id:z.id }; render(); };

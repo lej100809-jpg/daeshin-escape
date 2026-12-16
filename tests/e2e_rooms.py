@@ -41,7 +41,7 @@ def rooms_of_game():
     return json.loads(g)
 
 def init_script(server):
-    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;this.__g=v}});" % json.dumps(server)
+    return "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){v.serverUrl=%s;v.surpriseAt=[];this.__g=v}});" % json.dumps(server)
 
 async def answer(pg, key, q):
     t = q["type"]
@@ -90,7 +90,10 @@ async def main():
         ok(total == want, f"배정된 문제 {total}개 = min(설정 {meta['total']}, 은행 {bank})")
         free = [x["pick"] for x in info if x["pick"] < x["bank"]]
         ok(len(info) == len(rooms) and (not free or max(free) - min(x["pick"] for x in info) <= 1), f"교실 {len(info)}곳에 고르게 나눔 (교실당 {min(x['pick'] for x in info)}~{max(x['pick'] for x in info)}개)")
-        ok(sum(1 for x in info if x["ev"]) <= 3, f"협동 미션은 존마다 한 교실에만 ({sum(1 for x in info if x['ev'])}곳)")
+        evs = [x["id"] for x in info if x["ev"]]
+        ok(len(evs) == 3 and set(evs) == {"2-5", "프로젝트 2실", "프로젝트 1실"}, f"협동 미션은 정해진 스테이션 3곳에 꼭 배정 ({evs})")
+        ok(await pg.evaluate("document.querySelectorAll('.coophome .rc').length") == 3, "홈에 내 협동 미션 3곳 표시")
+        ok(all(x["n"] == x["pick"] for x in info), "협동 미션은 자물쇠 단서와 따로 (보너스)")
         await pg.screenshot(path="/tmp/rooms-home.png", full_page=True)
 
         # 3) 포스터 2장 있는 교실 (홀수 번째) — 이벤트 없는 곳
@@ -133,6 +136,21 @@ async def main():
         code = next(p["code"] for ps in plain["zones"].values() for p in ps if p["room"] == rid)
         await pg.click("#fab"); await pg.wait_for_timeout(200); await pg.fill("#cin", code); await pg.click("#cok"); await pg.wait_for_timeout(300)
         ok("점" in (await pg.inner_text("#cres")), f"서버 포스터 숨은 코드 {code} 입력 → 점수")
+        # 협동 스테이션: 서버 없이 조각을 이어 붙인 답으로도 성공 (QR 교환 모드)
+        if await pg.is_visible("#ov"): await pg.click("#ov [data-close] >> nth=-1"); await pg.wait_for_timeout(300)
+        await pg.screenshot(path="/tmp/rooms-beforehome.png")
+        await pg.reload(); await pg.wait_for_timeout(1200)
+        if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
+        await pg.click(".coophome .rc >> nth=0"); await pg.wait_for_timeout(700)
+        zid = await pg.evaluate("__game.view.id")
+        pieces = await pg.evaluate("__game.zoneById(__game.view.id).event.pieces.join('')")
+        before = await pg.evaluate("__game.total()")
+        ok(await pg.is_visible("#qev"), f"{zid}: 협동 보너스 카드가 보임 (포스터를 보기 전에도)")
+        await pg.wait_for_timeout(400)
+        if await pg.is_visible(".alarm"): await pg.click("#alt"); await pg.wait_for_timeout(200)
+        await pg.click("#qev details.offline summary"); await pg.fill(f'#qev [data-in]', pieces); await pg.click('#qev [data-check]'); await pg.wait_for_timeout(500)
+        ok(await pg.evaluate("__game.total()") > before, "협동 미션 성공 → 보너스 점수")
+        await pg.screenshot(path="/tmp/rooms-coop.png")
         ok(not errs, f"페이지 오류 없음 {errs}")
         await b.close()
     print("\n통과" if not fails else f"\n실패 {len(fails)}개"); sys.exit(1 if fails else 0)
