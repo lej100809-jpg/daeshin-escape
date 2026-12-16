@@ -393,6 +393,13 @@ h1,h2,h3,.toast{text-wrap:balance}
 @keyframes sway{0%{transform:rotate(-13deg)}25%{transform:rotate(9deg)}50%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}100%{transform:none}}
 .hero{padding-top:26px}
 .hero .emb{width:96px;height:96px;margin-bottom:14px}
+/* 입장 화면: 스크롤 없이 한 화면 */
+body.login{height:100dvh;min-height:0;overflow:hidden}
+body.login #app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:env(safe-area-inset-bottom)}
+body.login .hero{padding:0 4px 4px}
+body.login .hero .emb{width:clamp(64px,13dvh,104px);height:auto;aspect-ratio:1;margin-bottom:clamp(8px,2dvh,16px)}
+body.login .card{margin-top:clamp(12px,3dvh,22px);width:100%;box-sizing:border-box}
+@media (max-height:600px){body.login{overflow:auto;height:auto;min-height:100dvh}body.login #app{height:auto;min-height:100dvh}}
 .notes{list-style:none;margin:14px 2px 0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.55;color:var(--muted)}
 
 /* 존 목록: 알약 이름표 대신 글 한 줄 */
@@ -783,6 +790,7 @@ document.addEventListener("keydown", e => {
 function render(){
   document.documentElement.style.setProperty("--z", "#9CCFB9");
   for(const k in H) delete H[k];
+  document.body.classList.remove("login");
   if(!S.player){ setFab(false); return renderLogin(); }
   setFab(view.name !== "final");
   if(view.name === "zone") return renderZone(view.id);
@@ -823,14 +831,11 @@ function topBar(){
 }
 
 function renderLogin(){
-  let group = "";
+  let group = ""; document.body.classList.add("login");
   $app.innerHTML = `
     <div class="hero">
-      <div class="bunting" aria-hidden="true">${G.zones.map((z,i) => `<i style="--c:${z.color};--i:${i}">${tok(lockType(z) === "arrow" ? "arrow" : "symbol", LOCKS[lockType(z)].mark)}</i>`).join("")}</div>
       <img class="emb" src="img/logo-seal.png" alt="대전대신고등학교 교표" width="112" height="112">
-      <div class="kicker">${esc(G.subtitle)}</div>
       <h1 data-act="title">${esc(G.title)}</h1>
-      <p>${ROOMS ? "교실마다 포스터를 보고 자물쇠를 열어 탈출해 보세요." : "5개 존의 자물쇠를 열고, 친구와 협동 미션을 풀어 보세요."}<br>포스터를 많이 볼수록 점수가 올라가요.</p>
     </div>
     <div class="card narrow">
       <label class="lab" for="sid">학번 (5자리)</label>
@@ -841,7 +846,6 @@ function renderLogin(){
       <div class="seg" id="seg"><button data-g="A">A조</button><button data-g="B">B조</button></div>
       <div style="height:18px"></div>
       <button class="btn" id="go">입장하기</button>
-      <ul class="notes"><li>한 번 입장하면 학번은 바꿀 수 없어요. 정확히 입력해 주세요.</li><li>진행 상황과 점수는 이 기기에 저장돼요. 창을 닫았다 열어도 이어서 할 수 있어요.</li><li>게임 화면을 켜 둬야 돌발 미션 알림을 받을 수 있어요.</li></ul>
     </div>`;
   $app.querySelectorAll("#seg button").forEach(b => b.onclick = () => { group = b.dataset.g; $app.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); });
   $app.querySelector("#go").onclick = () => {
