@@ -787,7 +787,7 @@ function registerZoneQ(z, su, st, it, k){
   const q = it.kind === "q" ? z.pool[it.i] : null;
   const card = () => document.getElementById("q"+k);
   const shake = () => { const c = card(); if(c){ c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } };
-  const cooling = () => { const now = Date.now(); if(st.cool[k] && st.cool[k] > now){ setMsg(key, `${ic("clock")}${Math.ceil((st.cool[k]-now)/1000)}초 뒤에 다시 시도할 수 있어요`); return true; } return false; };
+  const cooling = () => { const now = Date.now(); if(st.cool[k] && st.cool[k] > now){ setMsg(key, `${Math.ceil((st.cool[k]-now)/1000)}초 뒤에 다시 시도할 수 있어요`); return true; } return false; };
   const redraw = () => { renderZone(z.id); const c = card(); if(c) c.scrollIntoView({ block:"center" }); };
   const solve = () => {
     st.solved[k] = true; if(!st.found.includes(k)) st.found.push(k); st.wrong[k] = 0;
@@ -1310,7 +1310,7 @@ function openSurprise(){
     const fail = (t, btn) => { if(btn) btn.disabled = true; cool = Date.now() + 5000; const s = el.querySelector(".sheet"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); setMsg(key, t); };
     H[key] = {
       q: m, redraw: () => draw(el),
-      cooling: () => { if(cool > Date.now()){ setMsg(key, `${ic("clock")}${Math.ceil((cool-Date.now())/1000)}초 뒤에 다시`); return true; } return false; },
+      cooling: () => { if(cool > Date.now()){ setMsg(key, `${Math.ceil((cool-Date.now())/1000)}초 뒤에 다시`); return true; } return false; },
       answer(val, btn){
         if(this.cooling()) return;
         if(checkQ(m, val)) return win();
