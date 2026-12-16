@@ -235,7 +235,7 @@ const Posters = (() => {
     return false;
   }
 
-  /* ---------- 사진 준비: 긴 변 1600px(AI용) + 1400px(학생이 확대해 읽기) + 600px(목록 미리보기, LTE 고려) ---------- */
+  /* ---------- 사진 준비: 긴 변 1600px(AI용) + 600px(학생 폰 미리보기, LTE 고려) ---------- */
   async function toBitmap(f){
     if(f.type === "application/pdf" || /\.pdf$/i.test(f.name)){
       const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");

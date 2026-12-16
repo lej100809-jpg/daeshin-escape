@@ -51,7 +51,7 @@ daeshin-escape/
 │  ├─ src/index.js              협동 방 · 기록 받기 · 대시보드 API · 1분마다 시트 복사
 │  ├─ src/coop.js               ★ 협동 미션 문제·정답 (서버에만 있음)
 │  ├─ schema.sql, wrangler.toml
-│  └─ test/                     coop.test.mjs (기능 15개), load.mjs (700명 부하)
+│  └─ test/                     coop.test.mjs (기능 15개), load.mjs (1000명 부하)
 ├─ tools/
 │  ├─ brand/                    학교 엠블럼 → 웹용 엠블럼·아이콘
 │  ├─ map/                      교실 안내도 HWPX → map.svg / map-bg.jpg
@@ -223,7 +223,7 @@ npm run deploy                                       # → https://daeshin-escap
 2. `app/` 을 Cloudflare Pages 에 올립니다 (대시보드 → Workers & Pages → Pages → 폴더 업로드). 카메라는 https 에서만 켜집니다.
 3. `wrangler.toml` 의 `ALLOW_ORIGIN` 을 게임 주소(https://….pages.dev)로 바꾸고 다시 `npm run deploy`.
 4. `https://<게임 주소>/admin.html` → ADMIN_PIN 으로 운영 현황 확인.
-5. 실서버 부하 시험(행사 전 한 번): `BASE=https://….workers.dev node test/load.mjs 700` → 끝나면 D1 에서 시험 기록 지우기: `npx wrangler d1 execute daeshin-escape --remote --command "DELETE FROM records WHERE name='부하'"`
+5. 실서버 부하 시험(행사 전 한 번): `BASE=https://….workers.dev node test/load.mjs 1000` (`GAME=https://게임주소` 를 같이 주면 화면 파일 받기도 시험) → 끝나면 D1 에서 시험 기록 지우기: `npx wrangler d1 execute daeshin-escape --remote --command "DELETE FROM records WHERE name='부하'"`
 
 로컬 개발: `npm run db:local && npm run dev` (8787), `.dev.vars` 에 `SIGN_KEY=… ADMIN_PIN=…`.
 테스트: `npm test` (서버 기능), `npm run load` (700명), `python tests/e2e_coop.py` (브라우저 두 대 + 가짜 카메라), `python tests/e2e_posters.py` (포스터 → 퀴즈).

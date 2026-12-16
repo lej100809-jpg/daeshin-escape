@@ -136,7 +136,7 @@ async function setMeta(env, k, v) { await env.DB.prepare(`INSERT INTO meta(k,v) 
 async function bump(env) { await setMeta(env, "contentVersion", Date.now().toString(36)); }
 export async function isLocked(env) { return (await getMeta(env, "locked")) === "1"; }
 
-const COLS = "id, zone, status, title, team, summary, points, quizzes, code, unreadable, file, sort, error, created_at, updated_at"; // 사진(thumb·view)은 빼고 읽음
+const COLS = "id, zone, status, title, team, summary, points, quizzes, code, unreadable, file, sort, error, created_at, updated_at"; // 사진은 빼고 읽음
 const row2poster = r => ({
   id: r.id, zone: r.zone, status: r.status, title: r.title, team: r.team, summary: r.summary,
   points: JSON.parse(r.points || "[]"), quizzes: JSON.parse(r.quizzes || "[]"), code: r.code,
@@ -157,7 +157,7 @@ export async function adminPosters(req, env, url, json) {
     const { locked: want } = await req.json().catch(() => ({}));
     await setMeta(env, "locked", want ? "1" : "0"); return json({ locked: !!want });
   }
-  // 새 포스터: { zone, image (긴 변 1600, AI용, 저장 안 함), view (긴 변 1400, 학생이 확대해서 읽는 용), thumb (긴 변 600), file }
+  // 새 포스터: { zone, image (긴 변 1600 JPEG base64), thumb (긴 변 720 JPEG base64), file }
   if (p === "/api/admin/posters" && req.method === "POST") {
     const g = guard(); if (g) return g;
     const b = await req.json().catch(() => null);

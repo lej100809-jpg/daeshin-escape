@@ -1,0 +1,6 @@
+# 게임 화면(app 폴더) 배포: 프로젝트 폴더에서 npx wrangler deploy
+name = "daeshin-escape-game"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./app"
