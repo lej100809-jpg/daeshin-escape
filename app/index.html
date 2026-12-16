@@ -368,6 +368,30 @@ body:has(#ov) .fab,body:has(.full) .fab,body:has(.mg) .fab{opacity:0;pointer-eve
 .pvx{flex:none;width:auto;padding:10px 18px}
 .pvload{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted);background:rgba(16,54,45,.9)}
 body:has(.pv) .fab{opacity:0;pointer-events:none}
+/* 반(교실) 단위 */
+.rooms{display:grid;gap:14px;margin-top:14px}
+.area .ah{display:flex;align-items:center;gap:8px;padding:0 4px 8px}
+.area .ah i{width:10px;height:10px;border-radius:3px;background:var(--ac)}
+.area .ah span{margin-left:auto;font-size:13px;color:var(--muted)}
+.rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.rc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:10px 12px;font:inherit;text-align:left;color:var(--text);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:10px;cursor:pointer}
+.rc .rn{font-weight:700;font-size:16px}
+.rc .rs{font-size:12.5px;color:var(--muted)}
+.rc.next{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.rc.done{opacity:.72}
+.rc.done .rs{color:var(--good)}
+.gcat{margin-top:14px}
+.gch{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.gch i{width:8px;height:16px;border-radius:2px;background:var(--cat,#9CCFB9)}
+.gch span{font-weight:500;color:var(--muted)}
+.gcat[data-cat=club]{--cat:#9CCFB9}.gcat[data-cat=contest]{--cat:#E0B25A}.gcat[data-cat=class]{--cat:#8FB4E8}.gcat[data-cat=personal]{--cat:#D99AB8}
+.gcat .gl{margin-top:8px}
+.guide .gp{position:relative}
+.guide .gp.seen img{opacity:.75}
+.gseen{display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:var(--good)}
+.gseen .ic{width:14px;height:14px;margin-right:3px}
+.q.gate{opacity:.85;border-style:dashed}
+.zr.empty{cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -468,7 +492,7 @@ function zoneSetup(z){
   if(type !== "word"){ const A = LOCKS[type].alphabet; code = [...Array(n)].map(() => A[Math.floor(r()*A.length)]); }
   const pos = shuffle([...Array(n).keys()], r);
   const piece = z.event ? hash(seed+"|piece") % z.event.size : 0;
-  const sur = shuffle((z.surprise||[]).map((_,i)=>i), rng(hash(seed+"|sur"))).slice(0, G.surpriseCount ?? 2);
+  const sur = shuffle((z.surprise||[]).map((_,i)=>i), rng(hash(seed+"|sur"))).slice(0, z.surCount ?? G.surpriseCount ?? 2);
   return { items, code, pos, piece, n, type, sur };
 }
 function zstate(id){
@@ -478,7 +502,14 @@ function zstate(id){
 }
 function zoneDone(id){ return !!(S.zones[id] && S.zones[id].clearedAt); }
 function clearedCount(){ return G.zones.filter(z => zoneDone(z.id)).length; }
-function route(){ return (G.routes && G.routes[S.player.group]) || G.zones.map(z=>z.id); }
+function route(){
+  const order = (G.routes && G.routes[S.player.group]) || G.zones.map(z=>z.id);
+  if(!ROOMS) return order;
+  const ids = order.flatMap(aid => G.zones.filter(z => z.area === aid).map(z => z.id));
+  return ids.concat(G.zones.map(z => z.id).filter(id => !ids.includes(id)));
+}
+function clearPts(){ return ROOMS ? (SC.roomClear ?? 30) : SC.zoneClear; }
+function finalN(){ return ROOMS ? Math.min(G.finalRooms || G.zones.length, G.zones.length) : G.zones.length; }
 function nextZone(){ return route().find(id => !zoneDone(id)); }
 function zoneOpen(id){ if(G.orderMode !== "fixed") return true; return zoneDone(id) || id === nextZone(); }
 
@@ -529,8 +560,10 @@ async function loadMap(){
 function paintMap(root){
   const svg = root.querySelector("svg"); if(!svg) return;
   const nz = nextZone();
-  svg.querySelectorAll("rect[data-zone]").forEach(el => {
-    const z = zoneById(el.dataset.zone); if(!z) return;
+  const SEL = ROOMS ? "rect[data-room]" : "rect[data-zone]", idOf = el => ROOMS ? el.dataset.room : el.dataset.zone;
+  if(ROOMS) svg.querySelectorAll("rect[data-room]").forEach(el => { if(!zoneById(el.dataset.room)){ const a = G.areas.find(x => x.id === el.dataset.zone); if(a){ el.classList.add("zr", "empty"); el.style.fill = a.color; el.style.fillOpacity = ".08"; el.addEventListener("click", () => toast("이 교실은 아직 전시 준비 중이에요")); } } });
+  svg.querySelectorAll(SEL).forEach(el => {
+    const z = zoneById(idOf(el)); if(!z) return;
     el.classList.add("zr");
     el.style.fill = z.color; el.style.stroke = z.color; el.style.fillOpacity = ".26";
     el.classList.toggle("done", zoneDone(z.id));
@@ -539,8 +572,8 @@ function paintMap(root){
     el.addEventListener("click", () => openZone(z.id));
   });
   const NS = "http://www.w3.org/2000/svg";
-  svg.querySelectorAll("rect[data-zone]").forEach(el => {
-    const id = el.dataset.zone; const done = zoneDone(id), open = zoneOpen(id);
+  svg.querySelectorAll(SEL).forEach(el => {
+    const id = idOf(el); if(!zoneById(id)) return; const done = zoneDone(id), open = zoneOpen(id);
     if(!done && open) return;
     const x = +el.getAttribute("x") + +el.getAttribute("width") - 700, y = +el.getAttribute("y") + 650;
     const g = document.createElementNS(NS, "g"); g.setAttribute("pointer-events","none");
@@ -621,7 +654,7 @@ function surBar(){
   return `<button class="surbar" data-act="sur">${ic("bolt")}돌발 미션 진행 중 · ${esc(a.z.name)}<b data-countdown>${mmss(a.st.sur.active.deadline - Date.now())}</b></button>`;
 }
 function topBar(){
-  const n = clearedCount(), t = G.zones.length;
+  const n = clearedCount(), t = finalN();
   return `<div class="top"><div class="row">
       <img src="img/emblem-ivory.png" alt="" width="26" height="26" style="flex:none;opacity:.9">
       <div class="ttl" data-act="title">${esc(G.title)}</div>
@@ -629,7 +662,7 @@ function topBar(){
       <span class="chip">${esc(S.player.group)}조</span>
     </div>
     <div class="row" style="margin-top:6px"><span class="small muted" style="flex:1">${esc(S.player.sid)} ${esc(S.player.name)}</span><span class="small" style="font-weight:600">탈출 ${n} / ${t}</span></div>
-    <div class="bar"><i style="width:${n/t*100}%"></i></div>
+    <div class="bar"><i style="width:${Math.min(1, n/t)*100}%"></i></div>
     <div id="surslot">${surBar()}</div>
     <div class="pending" id="pending">${pendingText()}</div>
   </div>`;
@@ -642,7 +675,7 @@ function renderLogin(){
       <img class="emb" src="img/logo-seal.png" alt="대전대신고등학교 교표" width="112" height="112">
       <div class="kicker">${esc(G.subtitle)}</div>
       <h1 data-act="title">${esc(G.title)}</h1>
-      <p>5개 존의 자물쇠를 열고, 친구와 협동 미션을 풀어 보세요.<br>포스터를 많이 볼수록 점수가 올라가요.</p>
+      <p>${ROOMS ? "교실마다 포스터를 보고 자물쇠를 열어 탈출해 보세요." : "5개 존의 자물쇠를 열고, 친구와 협동 미션을 풀어 보세요."}<br>포스터를 많이 볼수록 점수가 올라가요.</p>
     </div>
     <div class="card narrow">
       <label class="lab" for="sid">학번 (5자리)</label>
@@ -665,7 +698,7 @@ function renderLogin(){
       <p style="font-size:18px;margin:14px 0 4px"><b>${esc(sid)} ${esc(name)}</b> · ${group}조</p>
       <p class="small muted">시작하면 학번과 조를 바꿀 수 없어요.</p>
       <div style="display:grid;gap:8px;margin-top:16px"><button class="btn" id="ok">네, 시작할게요</button><button class="btn ghost" data-close>다시 쓸게요</button></div>`,
-      el => el.querySelector("#ok").onclick = () => { S = Object.assign(blank(), { player:{ sid, name, group, startedAt:Date.now() } }); save(); closeSheet(); view = { name:"home" }; render(); pendingJoin(); });
+      el => el.querySelector("#ok").onclick = () => { S = Object.assign(blank(), { player:{ sid, name, group, startedAt:Date.now() } }); save(); applyContent(); closeSheet(); view = { name:"home" }; render(); pendingJoin(); });
   };
 }
 
@@ -673,7 +706,7 @@ async function renderHome(){
   const nz = nextZone();
   const fixed = G.orderMode === "fixed";
   const ids = route().concat(G.zones.map(z=>z.id).filter(id => !route().includes(id)));
-  const cards = ids.map(id => {
+  const cards = ROOMS ? "" : ids.map(id => {
     const z = zoneById(id); if(!z) return "";
     const done = zoneDone(id), open = zoneOpen(id);
     const su = zoneSetup(z), st = S.zones[id];
@@ -687,26 +720,34 @@ async function renderHome(){
       <div class="st"><span class="pips">${pips}</span>${status}<span class="tag">${LOCKS[su.type].name}</span>${ev}${hid}</div></div>
     </button>`;
   }).join("");
-  const all = clearedCount() === G.zones.length;
+  const roomList = !ROOMS ? "" : G.areas.map(a => {
+    const rs = route().map(zoneById).filter(z => z && z.area === a.id); if(!rs.length) return "";
+    const dn = rs.filter(z => zoneDone(z.id)).length;
+    return `<section class="area" style="--ac:${a.color}"><div class="ah"><i></i><b>${esc(a.name)}</b><span>${dn}/${rs.length} 탈출</span></div>
+      <div class="rl">${rs.map(z => { const st = S.zones[z.id], g = z.guide || [], seen = g.filter(p => S.seen && S.seen[p.id]).length, done = zoneDone(z.id), solved = st ? st.solved.filter(Boolean).length : 0;
+        return `<button class="rc ${done ? "done" : ""} ${z.id === nz ? "next" : ""}" data-zone="${esc(z.id)}"><span class="rn">${esc(z.name)}</span>
+          <span class="rs">${done ? `${ic("check")}탈출` : g.length && seen < g.length ? `포스터 ${seen}/${g.length} 봄` : `내 문제 ${solved}/${zoneSetup(z).n}`}</span></button>`; }).join("")}</div></section>`;
+  }).join("");
+  const all = clearedCount() >= finalN();
   $app.innerHTML = topBar() + `
-    ${all ? `<div class="card" style="border-color:var(--gold)"><b>모든 존 탈출 완료!</b><p class="small muted" style="margin:6px 0 12px">아직 끝이 아니에요. 숨은 코드와 발표 코드를 더 모으면 점수가 올라가요.</p><button class="btn gold" data-act="final">탈출 인증서 보기</button></div>` : ""}
+    ${all ? `<div class="card" style="border-color:var(--gold)"><b>${ROOMS ? "최종 탈출 성공!" : "모든 존 탈출 완료!"}</b><p class="small muted" style="margin:6px 0 12px">아직 끝이 아니에요. 숨은 코드와 발표 코드를 더 모으면 점수가 올라가요.</p><button class="btn gold" data-act="final">탈출 인증서 보기</button></div>` : ""}
     <div class="card mapcard">
       <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
       <div class="mapwrap" id="mapwrap"><div class="mapinner" id="mapinner"></div></div>
-      <div class="legend">${G.zones.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
-      <p class="small muted" style="margin:8px 14px 0">색칠된 교실을 누르면 그 존이 열려요.</p>
+      <div class="legend">${G.areas.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
+      <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반의 포스터와 문제가 열려요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
     </div>
-    <div class="zl">${cards}</div>
+    ${ROOMS ? `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
     <details class="card help"><summary style="font-weight:600">게임 방법 · 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
-      <li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>
+      ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출하면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
       <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
-      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 ‘코드 입력’에 넣으면 <b>+${SC.hidden}점</b>, 한 존을 다 모으면 <b>+${SC.hiddenSet}점</b></li>
+      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 ‘코드 입력’에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>
       <li>${ic("mic")}부스에서 발표를 끝까지 들으면 <b>발표 코드</b>를 알려 줘요. <b>+${SC.talk}점</b></li>
-      <li>${ic("vote")}존을 탈출하면 가장 인상 깊은 포스터에 투표해요. <b>+${SC.vote}점</b></li>
-      <li>${ic("game")}존마다 미니게임이 있어요. 처음 한 번 최대 <b>+${SC.miniMax}점</b></li>
+      <li>${ic("vote")}${ROOMS ? "반을" : "존을"} 탈출하면 가장 인상 깊은 포스터에 투표해요. <b>+${SC.vote}점</b></li>
+      <li>${ic("game")}존마다 미니게임이 있어요 (그 존의 교실 어디서나). 처음 한 번 최대 <b>+${SC.miniMax}점</b></li>
       <li>빨리 끝낸다고 점수가 더 나오지 않아요. 많이 보고 많이 들을수록 높아져요!</li>
     </ol></details>`;
-  $app.querySelectorAll(".zc").forEach(b => b.onclick = () => openZone(b.dataset.zone));
+  $app.querySelectorAll(".zc,.rc").forEach(b => b.onclick = () => openZone(b.dataset.zone));
   const inner = $app.querySelector("#mapinner");
   inner.innerHTML = await loadMap();
   paintMap(inner);
@@ -715,6 +756,7 @@ async function renderHome(){
 }
 
 function openZone(id){
+  if(!zoneById(id)) return toast("이 교실은 아직 전시 준비 중이에요");
   if(!zoneOpen(id)){ return toast("앞 존을 먼저 탈출해야 열려요"); }
   view = { name:"zone", id }; render(); scrollTo(0,0);
 }
@@ -730,7 +772,7 @@ function renderZone(id){
   const posters = z.posters || [], booths = z.booths || [];
   const hidN = posters.filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length;
   const talkN = booths.filter(p => S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined).length;
-  const miniPts = S.pts["mini:"+id];
+  const miniPts = S.pts["mini:"+(z.area || id)];
   const voted = S.pts["vote:"+id] !== undefined;
   $app.innerHTML = `
     <div class="zhead">
@@ -747,7 +789,7 @@ function renderZone(id){
       <div class="clues" style="grid-template-columns:repeat(${su.n},minmax(0,1fr))">${found.join("")}</div>
       <p class="small muted" style="margin:10px 0 0">탈출문은 <b>①→${CIRC[su.n-1]} 자리 순서</b>로 맞춰야 열려요.</p>
     </div>
-    <div class="qs">${su.items.map((it,k) => qCard(z, su, st, it, k)).join("")}
+    <div class="qs">${seenAll(z) || st.found.length ? su.items.map((it,k) => qCard(z, su, st, it, k)).join("") : `<div class="q gate"><div class="no">${ic("lock")}문제 ${su.items.length}개</div><div class="tx">위 포스터를 모두 보면 열려요. (${(z.guide||[]).filter(p => S.seen && S.seen[p.id]).length}/${(z.guide||[]).length})</div></div>`}
       ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임 · ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
         <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점!`}</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
@@ -760,7 +802,7 @@ function renderZone(id){
     <div class="door-row">
     ${zoneDone(id) ? `<button class="btn ghost" data-act="home">탈출 완료 · 지도로 돌아가기</button>` :
       `<button class="btn" data-act="door" ${allSolved ? "" : "disabled"}>${ic("door")}탈출문 열기 ${allSolved ? "" : `(단서 ${st.found.length}/${su.n})`}</button>`}
-    ${showAnswers && !zoneDone(id) ? `<div class="card admin"><b>선생님 메뉴</b><div class="row"><button class="btn ghost small" data-act="forceclear">이 존 클리어 처리</button></div></div>` : ""}
+    ${showAnswers && !zoneDone(id) ? `<div class="card admin"><b>선생님 메뉴</b><div class="row"><button class="btn ghost small" data-act="forceclear">${ROOMS ? "이 반" : "이 존"} 클리어 처리</button></div></div>` : ""}
     </div>`;
   su.items.forEach((it,k) => registerZoneQ(z, su, st, it, k));
 }
@@ -880,19 +922,19 @@ function doEscape(id, manual){
   const z = zoneById(id), st = zstate(id);
   if(!st.clearedAt){
     st.clearedAt = Date.now(); st.sec = Math.round((st.clearedAt - (st.enteredAt||st.clearedAt))/1000); save();
-    addPts("zone:"+id, SC.zoneClear, { type:"zone", zone:z.id, zoneName:z.name, item:"", sec:st.sec, code:verifyCode(z.id), manual:!!manual }, true);
-    if(clearedCount() === G.zones.length && !S.allAt){
+    addPts("zone:"+id, clearPts(), { type:"zone", zone:z.id, zoneName:z.name, item:"", sec:st.sec, code:verifyCode(z.id), manual:!!manual }, true);
+    if(clearedCount() >= finalN() && !S.allAt){
       S.allAt = Date.now(); save();
       addPts("all", SC.allClear, { type:"ALL", zone:"ALL", zoneName:"최종 탈출", item:"", sec:Math.round((S.allAt - S.player.startedAt)/1000), code:verifyCode("ALL") }, true);
     }
   }
-  const all = clearedCount() === G.zones.length;
+  const all = clearedCount() >= finalN();
   const canVote = (z.posters||[]).length && S.pts["vote:"+id] === undefined;
   document.documentElement.style.setProperty("--z", z.color);
   const d = document.createElement("div"); d.className = "full win";
   d.innerHTML = `<div class="inner"><div class="shieldopen" aria-hidden="true"><i></i><i></i></div><div class="big">탈출 성공</div>
-    <div class="plus">+${SC.zoneClear}점${all ? ` · 올클리어 +${SC.allClear}점` : ""}</div>
-    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>모든 존을 탈출했어요!</b>" : `남은 존 ${G.zones.length - clearedCount()}개`}</div>
+    <div class="plus">+${clearPts()}점${all ? ` · 올클리어 +${SC.allClear}점` : ""}</div>
+    <div class="sub">${esc(z.name)}을(를) 탈출했어요.<br>${all ? "<b>최종 탈출 성공!</b>" : `최종 탈출까지 ${Math.max(0, finalN() - clearedCount())}곳`}</div>
     ${canVote ? `<button class="btn gold" id="wv">${ic("vote")}인기 포스터 투표하고 +${SC.vote}점</button>` : ""}
     <button class="btn light" id="wn">${all ? "탈출 인증서 보기" : "지도로 돌아가기"}</button></div>`;
   document.body.appendChild(d);
@@ -912,14 +954,39 @@ function online(){ return !!SERVER && navigator.onLine !== false; }
    (들어간 뒤에 문제가 바뀌면 이미 모은 단서가 어긋나기 때문) */
 const GC = window.GAME_CONTENT;
 const BASE = G.zones.map(z => Object.assign({}, z));
+G.areas = BASE;                               // 존 = 지도 색 묶음
+const ROOMS = !!(G.rooms && G.rooms.length);  // 반(교실)마다 작은 탈출방
+function areaOf(z){ return G.areas.find(a => a.id === (z && z.area)) || z; }
 let CONTENT = (() => { try{ return JSON.parse(localStorage.getItem(GC.cacheKey)) || null; }catch(e){ return null; } })();
+// 학생마다: 전체 문제 은행에서 totalQuestions 개를 교실마다 고르게 나누고, 존의 협동 미션은 그 존 교실 중 한 곳에만
+function assignRooms(rooms){
+  if(!S || !S.player) return rooms;
+  const seed = `${S.player.sid}|${G.salt}|alloc`;
+  const q = GC.allocate(rooms, G.totalQuestions || 100, rng(hash(seed)), S.pick || {});
+  const out = rooms.filter(z => q[z.id] > 0).map(z => Object.assign(z, { pick: q[z.id] }));
+  for(const a of G.areas){
+    if(!a.event) continue;
+    const rs = out.filter(z => z.area === a.id); if(!rs.length) continue;
+    const fixed = rs.find(z => S.zones[z.id] && S.zones[z.id].evRoom);
+    const free = rs.filter(z => !(S.zones[z.id] && S.zones[z.id].enteredAt));   // 이미 들어간 교실에는 새로 붙이지 않음 (단서 수가 바뀌니까)
+    if(!fixed && !free.length){ rs.forEach(z => delete z.event); continue; }
+    const pickId = fixed ? fixed.id : free[hash(seed + "|ev|" + a.id) % free.length].id;
+    rs.forEach(z => { if(z.id !== pickId) delete z.event; });
+  }
+  // 돌발 미션: 교실 4곳 중 1곳 꼴로 한 번씩 (모든 교실에서 뜨면 너무 많음)
+  out.forEach(z => { z.surCount = hash(seed + "|sur|" + z.id) % 4 === 0 ? 1 : 0; });
+  return out;
+}
 function applyContent(){
+  if(ROOMS){ G.zones = assignRooms(GC.buildRooms(G, BASE, CONTENT, S && S.frozen)); return; }
   const zs = GC.apply(BASE, CONTENT, S.frozen);
   zs.forEach((z, i) => { G.zones[i] = z; });
 }
 function freezeZone(id){
   S.frozen = S.frozen || {};
-  if(!S.frozen[id]) S.frozen[id] = ((CONTENT && CONTENT.zones) || {})[id] || [];
+  const z = zoneById(id), all = ((CONTENT && CONTENT.zones) || {});
+  if(ROOMS && z){ S.pick = S.pick || {}; if(S.pick[id] === undefined) S.pick[id] = z.pick; if(z.event) zstate(id).evRoom = true; }
+  if(!S.frozen[id]) S.frozen[id] = ROOMS ? (all[z && z.area] || []).filter(p => p.room === id) : (all[id] || []);
 }
 async function fetchContent(){
   if(!online()) return;
@@ -935,16 +1002,25 @@ async function fetchContent(){
   }catch(e){}
 }
 function thumbUrl(id, big){ return `${SERVER}/api/poster/${id}/${big ? "view" : "thumb"}`; }
+function seenAll(z){ const g = z.guide || []; return !g.length || g.every(p => S.seen && S.seen[p.id]); }
 function guideCard(z){
   const g = z.guide || [];
   if(!g.length) return "";
-  return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 존의 포스터</b><span class="small muted">${g.length}개, 눌러서 크게 보기</span></div>
-    <div class="gl">${g.map((p, i) => `<button class="gp" data-act="guide" data-i="${i}">
-      ${SERVER ? `<img src="${esc(thumbUrl(p.id))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<span class="gt">${esc(p.title)}</span>${p.team ? `<span class="gm">${esc(p.team)}</span>` : ""}</button>`).join("")}</div>
-    <p class="small muted" style="margin:10px 0 0">문제의 답은 포스터 실물에 있어요. 존을 돌며 직접 찾아보세요.</p></div>`;
+  const n = g.filter(p => S.seen && S.seen[p.id]).length;
+  const cats = GC.CATS.concat([{ id: "", name: "기타" }]);
+  const card = (p, i) => `<button class="gp ${S.seen && S.seen[p.id] ? "seen" : ""}" data-act="guide" data-i="${i}">
+      ${SERVER ? `<img src="${esc(thumbUrl(p.id))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<span class="gt">${esc(p.title)}</span>${p.team ? `<span class="gm">${esc(p.team)}</span>` : ""}${S.seen && S.seen[p.id] ? `<span class="gseen">${ic("check")}봤어요</span>` : ""}</button>`;
+  const groups = cats.map(c => ({ c, list: g.map((p, i) => [p, i]).filter(([p]) => (GC.CATS.some(x => x.id === p.category) ? p.category : "") === c.id) })).filter(x => x.list.length);
+  return `<div class="card guide"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이 반의 포스터</b><span class="small ${n === g.length ? "" : "muted"}">${n} / ${g.length} 봄</span></div>
+    ${groups.map(({ c, list }) => `<div class="gcat" data-cat="${esc(c.id)}"><div class="gch"><i></i>${esc(c.name)}<span>${list.length}</span></div>
+      <div class="gl">${list.map(([p, i]) => card(p, i)).join("")}</div></div>`).join("")}
+    <p class="small muted" style="margin:10px 0 0">${n === g.length ? "포스터를 모두 봤어요. 아래 문제를 풀어 보세요." : "포스터를 눌러 모두 보면 문제가 열려요. 답은 포스터 실물에도 있어요."}</p></div>`;
 }
 function openGuide(z, i){
   const p = (z.guide || [])[i]; if(!p) return;
+  const before = seenAll(z);
+  S.seen = S.seen || {}; if(!S.seen[p.id]){ S.seen[p.id] = Date.now(); save(); }
+  const after = () => { if(view.name === "zone" && view.id === z.id){ render(); if(!before && seenAll(z)) toast("포스터를 모두 봤어요. 문제가 열렸어요!"); } };
   sheet(`${SERVER ? `<button class="gview" data-zoom aria-label="${esc(p.title)} 포스터 크게 보기"><img class="gimg" src="${esc(thumbUrl(p.id))}" alt="${esc(p.title)} 포스터" onerror="this.closest('.gview').remove()"><span class="ghint">${ic("search")}크게 보기</span></button>` : ""}
     <h3 style="margin-top:14px">${esc(p.title)}</h3>${p.team ? `<div class="small muted">${esc(p.team)}</div>` : ""}
     ${p.summary ? `<p style="line-height:1.65;margin:12px 0 0">${esc(p.summary)}</p>` : ""}
@@ -954,7 +1030,7 @@ function openGuide(z, i){
       // 큰 사진을 미리 받아 두었다가 다 받으면 바꿔 끼움 (LTE에서 처음엔 작은 사진이 바로 보임)
       const big = new Image(); big.onload = () => { im.src = big.src; }; big.src = thumbUrl(p.id, true);
       ov.querySelector("[data-zoom]").addEventListener("click", () => posterViewer(p));
-    });
+    }, after);
 }
 // 포스터 전체 화면: 두 손가락으로 확대, 끌어서 이동, 두 번 눌러 확대/원래대로
 function posterViewer(p){
@@ -1069,7 +1145,7 @@ function openRoom(z, code){
   const connect = () => {
     if(R.closed) return;
     R.tries++; R.error = null;
-    const q = `zone=${encodeURIComponent(z.id)}&pid=${myPid()}&name=${encodeURIComponent(S.player.name)}`;
+    const q = `zone=${encodeURIComponent(z.area || z.id)}&pid=${myPid()}&name=${encodeURIComponent(S.player.name)}`;
     const url = SERVER.replace(/^http/, "ws") + (R.code ? `/room/${R.code}?${q}` : `/room/new?${q}`);
     let ws; try{ ws = new WebSocket(url); }catch(e){ return fail("서버 주소를 확인해 주세요"); }
     R.ws = ws;
@@ -1369,13 +1445,13 @@ function openSurprise(){
 /* ---------- 미니게임 ---------- */
 function openMini(id){
   const z = zoneById(id), mg = z.mini; if(!mg) return;
-  const first = S.pts["mini:"+id] === undefined;
+  const first = S.pts["mini:"+(z.area || id)] === undefined;
   const d = document.createElement("div"); d.className = "mg";
   document.body.appendChild(d);
   setFab(false);
   const finish = score => {
     score = Math.max(0, Math.min(SC.miniMax, Math.round(score)));
-    if(first) addPts("mini:"+id, score, { type:"mini", zone:z.id, zoneName:z.name, item: mg.type === "memory" ? "카드 짝 맞추기" : "OX 스피드" });
+    if(first) addPts("mini:"+(z.area || id), score, { type:"mini", zone:z.id, zoneName:z.name, item: mg.type === "memory" ? "카드 짝 맞추기" : "OX 스피드" });
     d.querySelector(".inner").innerHTML = `<div style="text-align:center;padding-top:40px"><div class="bigic">${ic("game")}</div><div style="font-size:32px;font-weight:800">${score} / ${SC.miniMax}점</div>
       <p class="muted">${first ? "점수가 기록됐어요!" : "연습 게임이라 점수는 처음 기록 그대로예요."}</p>
       <button class="btn" id="mgx" style="margin-top:16px">돌아가기</button></div>`;

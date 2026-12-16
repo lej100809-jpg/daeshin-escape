@@ -16,6 +16,8 @@ CREATE INDEX IF NOT EXISTS idx_rec_type ON records(type, zone);
 CREATE TABLE IF NOT EXISTS posters (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   zone       TEXT NOT NULL,
+  room       TEXT,                            -- 전시된 교실 (questions.js rooms 의 id)
+  category   TEXT,                            -- club | contest | class | personal
   status     TEXT NOT NULL DEFAULT 'draft',   -- analyzing | draft | published
   title TEXT, team TEXT, summary TEXT,
   points     TEXT NOT NULL DEFAULT '[]',      -- JSON 배열

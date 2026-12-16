@@ -95,6 +95,8 @@ header .sp{flex:1}
 .acts .msg{font-size:13.5px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
 @media (max-width:760px){.pc{grid-template-columns:1fr}.pc .im img{max-height:300px}.two{grid-template-columns:1fr}header{flex-wrap:wrap}.pw{padding:16px}}
+.upsel{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px}.upsel .fl{margin:0;min-width:160px}.upsel .note{flex-basis:100%}
+select{font:inherit}
 </style>
 </head>
 <body>
@@ -107,6 +109,10 @@ header .sp{flex:1}
 {
 const G = window.GAME, GC = window.GAME_CONTENT, root = document.getElementById("root");
 const BASE = G.zones.map(z => Object.assign({}, z));
+const ROOMS = G.rooms || [], CATS = GC.CATS;
+const roomsIn = zid => ROOMS.filter(r => r.area === zid);
+const roomOpts = (zid, cur) => `<option value="">반 고르기</option>` + roomsIn(zid).map(r => `<option value="${esc(r.id)}" ${r.id === cur ? "selected" : ""}>${esc(r.name)}</option>`).join("");
+const catOpts = cur => `<option value="">분류 고르기</option>` + CATS.map(c => `<option value="${c.id}" ${c.id === cur ? "selected" : ""}>${esc(c.name)}</option>`).join("");
 const SRV = String(G.serverUrl || "").replace(/\/+$/, "");
 const TYPES = { coop:"협동 미션", zone:"존 탈출", ALL:"최종 탈출", surprise:"돌발 미션", hidden:"숨은 코드", hiddenSet:"코드 완성", talk:"발표 코드", vote:"투표", mini:"미니게임" };
 const QT = { choice:"객관식", ox:"OX", text:"주관식", number:"숫자", order:"순서 맞추기" };
@@ -187,6 +193,7 @@ const Posters = (() => {
   let data = { posters: [], locked: false }, zone = sessionStorage.getItem("dsx-zone") || G.zones[0].id;
   const images = {};                 // 이번에 올린 원본 (다시 만들기용, 새로 고치면 사라짐)
   const queue = [];                  // 올리는 중인 파일
+  const up = (() => { try{ return JSON.parse(sessionStorage.getItem("dsx-up")) || {}; }catch(e){ return {}; } })();  // 올릴 반·분류
   const V = () => document.getElementById("view");
 
   async function open(){
@@ -207,6 +214,9 @@ const Posters = (() => {
       ${L ? `<div class="banner"><b>잠겨 있어요.</b> 행사 중에는 학생마다 받은 문제가 바뀌면 안 되어서 올리기·고치기·지우기를 막아 두었어요. 고쳐야 하면 잠금을 끄세요.</div>` : ""}
       <p class="zinfo">${esc(z.name)} · 게임에 올라간 포스터 퀴즈 <b style="color:var(--text)">${pubQ}개</b>${pubQ ? ` + 직접 쓴 문제 ${realN}개에서 학생마다 ${z.pick}개가 나와요. [예시] 문제는 빠져요.` : `. 아직 없어서 questions.js 문제(예시 포함)로 진행돼요.`}
         ${pubQ && pubQ + realN < z.pick ? `<br><span class="bad">학생마다 ${z.pick}개를 내야 해서 모자란 만큼 [예시] 문제가 섞여요. 포스터를 더 올려 주세요.</span>` : ""}</p>
+      ${ROOMS.length ? `<div class="upsel"><label class="fl"><span>전시된 반</span><select id="uroom" ${L ? "disabled" : ""}>${roomOpts(z.id, up.room)}</select></label>
+        <label class="fl"><span>분류</span><select id="ucat" ${L ? "disabled" : ""}>${catOpts(up.cat)}</select></label>
+        <span class="note">올릴 포스터의 반과 분류를 먼저 고르세요. 학생은 지도에서 그 반을 누르면 분류별로 나뉜 포스터를 봐요.</span></div>` : ""}
       <label class="drop ${L ? "off" : ""}" id="drop"><input type="file" id="file" accept="image/*,application/pdf" multiple hidden ${L ? "disabled" : ""}>
         <b>${esc(z.name)} 포스터 올리기</b><span>사진(JPG·PNG)이나 PDF를 끌어다 놓거나 눌러서 고르세요. 여러 장 한꺼번에 돼요.</span>
         <span>정면에서 글씨가 잘 보이게 찍은 사진일수록 퀴즈가 정확해요.</span></label>
@@ -220,6 +230,9 @@ const Posters = (() => {
       if(want && !confirmInline(document.getElementById("lock"), "잠그면 행사 끝까지 바꿀 수 없어요. 한 번 더 누르면 잠가요")) return;
       try{ await api("/api/admin/lock", { method:"POST", body: JSON.stringify({ locked: want }) }); open(); }catch(e){ alertMsg(e.message); }
     };
+    const ur = document.getElementById("uroom"), uc = document.getElementById("ucat");
+    if(ur) ur.onchange = () => { up.room = ur.value; sessionStorage.setItem("dsx-up", JSON.stringify(up)); };
+    if(uc) uc.onchange = () => { up.cat = uc.value; sessionStorage.setItem("dsx-up", JSON.stringify(up)); };
     const drop = document.getElementById("drop"), file = document.getElementById("file");
     file.onchange = () => { addFiles([...file.files]); file.value = ""; };
     drop.ondragover = e => { e.preventDefault(); drop.classList.add("on"); };
@@ -261,7 +274,8 @@ const Posters = (() => {
 
   let running = false;
   function addFiles(files){
-    files.filter(f => f.size).forEach(f => queue.push({ f, zone, state: "대기" }));
+    if(ROOMS.length && (!up.room || !roomsIn(zone).some(r => r.id === up.room) || !up.cat)) return alertMsg("올리기 전에 전시된 반과 분류를 골라 주세요");
+    files.filter(f => f.size).forEach(f => queue.push({ f, zone, room: up.room || "", category: up.cat || "", state: "대기" }));
     drawQueue(); run();
   }
   function drawQueue(){
@@ -276,7 +290,7 @@ const Posters = (() => {
         x.state = "사진 줄이는 중"; drawQueue();
         const img = await prepare(x.f);
         x.state = "AI가 읽고 퀴즈 만드는 중 (20~40초)"; drawQueue();
-        const p = await api("/api/admin/posters", { method:"POST", body: JSON.stringify({ zone: x.zone, file: x.f.name, image: img.image, view: img.view, thumb: img.thumb }) });
+        const p = await api("/api/admin/posters", { method:"POST", body: JSON.stringify({ zone: x.zone, room: x.room, category: x.category, file: x.f.name, image: img.image, view: img.view, thumb: img.thumb }) });
         images[p.id] = img.image;
         queue.splice(queue.indexOf(x), 1);
         data.posters.push(p);
@@ -298,6 +312,8 @@ const Posters = (() => {
       <div>
         ${p.error ? `<div class="warn">AI 초안을 만들지 못했어요: ${esc(p.error)}<br>직접 채우거나 ‘AI로 다시 만들기’를 눌러 주세요.</div>` : ""}
         ${p.unreadable ? `<div class="warn">AI가 글씨를 거의 읽지 못했어요. 더 가까이, 정면에서 찍은 사진으로 다시 만들어 보세요.</div>` : ""}
+        ${ROOMS.length ? `<div class="two"><label class="fl"><span>전시된 반</span><select name="room" ${dis}>${roomOpts(p.zone, p.room)}</select></label>
+          <label class="fl"><span>분류</span><select name="category" ${dis}>${catOpts(p.category)}</select></label></div>` : ""}
         <div class="two"><label class="fl"><span>제목</span><input name="title" value="${esc(p.title)}" maxlength="60" ${dis}></label>
           <label class="fl"><span>만든 반·모둠</span><input name="team" value="${esc(p.team)}" maxlength="60" ${dis}></label></div>
         <label class="fl"><span>요약 (학생 폰의 포스터 안내에 보여요)</span><textarea name="summary" rows="3" maxlength="400" ${dis}>${esc(p.summary)}</textarea></label>
@@ -348,10 +364,13 @@ const Posters = (() => {
       else { q.answer = f("ans").value.split(/[,，]/).map(s => s.trim()).filter(Boolean); if(f("chosung") && f("chosung").checked) q.chosung = true; }
       return q;
     });
-    return { title: v("title").trim(), team: v("team").trim(), summary: v("summary").trim(), points: v("points").split("\n").map(s => s.trim()).filter(Boolean), code: v("code").trim(), quizzes };
+    const sel = n => { const e = el.querySelector(`[name="${n}"]`); return e ? { [n]: e.value } : {}; };
+    return { ...sel("room"), ...sel("category"), title: v("title").trim(), team: v("team").trim(), summary: v("summary").trim(), points: v("points").split("\n").map(s => s.trim()).filter(Boolean), code: v("code").trim(), quizzes };
   }
   function problems(d){
     const bad = [];
+    if(ROOMS.length && d.room === "") bad.push("전시된 반을 골라 주세요");
+    if(ROOMS.length && d.category === "") bad.push("분류를 골라 주세요");
     d.quizzes.forEach((q, i) => {
       const n = `퀴즈 ${i+1}`;
       if(!q.q) bad.push(`${n}: 문제가 비어 있어요`);

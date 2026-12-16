@@ -13,6 +13,8 @@ from playwright.async_api import async_playwright
 # 정답을 가린 배포판(dist)을 시험할 때: SEALED=1 이면 원본 app/questions.js 의 정답을 시험 쪽에서만 씀
 import subprocess as _sp, json as _json, pathlib as _pl
 PLAIN_JS = ""
+# 이 시험은 예전 존 방식(존 5개)으로 돌림: 교실 목록(rooms)을 빼고 시작
+ZONES_JS = "Object.defineProperty(window,'GAME',{configurable:true,get(){return this.__g},set(v){delete v.rooms;this.__g=v}});"
 if os.environ.get("SEALED"):
     _q = _pl.Path(__file__).resolve().parent.parent / "app" / "questions.js"
     _g = _sp.run(["node", "-e", "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(JSON.stringify(window.GAME))", str(_q)], capture_output=True, text=True, check=True).stdout
@@ -76,6 +78,7 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         for name, w, h in VIEWPORTS:
             pg = await b.new_page(viewport={"width": w, "height": h})
+            await pg.add_init_script(ZONES_JS)
             if PLAIN_JS: await pg.add_init_script(PLAIN_JS)
             errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(BASE + "/index.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
