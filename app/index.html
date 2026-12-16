@@ -259,6 +259,92 @@ details.offline summary{font-size:13.5px;color:var(--muted);cursor:pointer;font-
   .mg .inner{max-width:760px}
   .fab{right:28px;bottom:28px}
 }
+/* ===== 물방울 재질 + 부드러운 움직임 =====
+   - 버튼·카드: 위쪽 반사광(물방울 하이라이트) + 안쪽 테두리 빛 + 물결 그림자. 그림·그라데이션이라 싼 폰에서도 가벼움.
+   - 유리(뒤가 비치는 흐림)는 상단 막대·아래 창·코드 입력 버튼 3곳에만 (폰 부담 때문에).
+   - 누르면 말랑하게 눌렸다가 스프링처럼 튀어 돌아옴. 누른 자리에 물방울이 퍼짐(JS liquid 부분).
+   참고: kevinbism/liquid-glass-effect, VII-Cae/hyalite--liquid-glass, nikdelvin/liquid-glass (MIT) — vendor/LICENSES.txt */
+:root{
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --spring:linear(0, 0.053, 0.18, 0.341, 0.508, 0.662, 0.793, 0.896, 0.971, 1.022, 1.052, 1.066, 1.068, 1.063, 1.053, 1.042, 1.031, 1.02, 1.012, 1.006, 1.001, 0.998, 0.996, 0.995, 0.995, 0.996, 0.997, 0.997, 1);
+  --rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 -10px 18px -12px rgba(0,0,0,.45);
+  --lift:0 10px 26px -14px rgba(0,0,0,.7);
+}
+html{background:var(--bg)}
+body{background:transparent}
+/* 바탕: 물속처럼 은은한 빛 번짐 + 아주 옅은 물결 무늬 (한 번만 그려짐) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(70% 45% at 85% -5%, rgba(156,207,185,.13), transparent 70%),
+    radial-gradient(60% 40% at -10% 105%, rgba(212,169,60,.08), transparent 70%),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .016' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 1  0 0 0 0 .9  0 0 0 1.2 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  opacity:1;background-size:auto,auto,320px 320px}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(11,38,32,.9)}
+body::before{z-index:-2}
+
+/* 물방울 버튼 */
+.fab{isolation:isolate;-webkit-user-select:none;user-select:none;transition:transform .6s var(--spring),box-shadow .3s ease}
+.btn,.seg button,.opt,.zc,.chip,.gp,.oxr button{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;
+  transition:transform .6s var(--spring),box-shadow .3s ease,background-color .25s ease,border-color .25s ease,opacity .25s ease}
+.btn{overflow:hidden;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(0,0,0,.08)),var(--z);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 22px -10px rgba(0,0,0,.65)}
+.btn::before{content:"";position:absolute;z-index:-1;left:9%;right:9%;top:3px;height:46%;border-radius:999px;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 72%)}
+.btn::after{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:-30%;height:60%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent);filter:blur(2px)}
+.btn.gold{background:linear-gradient(180deg,rgba(255,250,220,.45),rgba(255,255,255,0) 52%,rgba(90,60,0,.12)),var(--gold)}
+.btn.light{background:linear-gradient(180deg,#fff,rgba(255,255,255,0) 60%),var(--text)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.14);box-shadow:var(--rim),var(--lift)}
+.btn.ghost::before{background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.14),transparent 72%)}
+.btn.ghost::after{display:none}
+.btn:disabled{box-shadow:none;filter:saturate(.5)}
+
+/* 눌림: 말랑하게 → 스프링 복귀 */
+.btn:active:not(:disabled),.fab:active,.seg button:active,.opt:active:not(:disabled),.oxr button:active,.gp:active,button.chip:active{transform:scale(.94);transition-duration:.12s;transition-timing-function:ease-out}
+.zc:active{transform:scale(.97);transition-duration:.12s;transition-timing-function:ease-out}
+
+/* 카드·문제·존: 물 위에 뜬 유리판 느낌 (흐림 없이 빛만) */
+.card,.q,.zc{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 38%),var(--card);border-color:rgba(255,255,255,.09);box-shadow:var(--rim),var(--lift)}
+.zc.done{border-color:rgba(111,211,160,.45)}
+.zc .dot{position:relative}
+.zc .dot::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(55% 34% at 36% 16%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,rgba(255,255,255,.12),transparent 45%,rgba(0,0,0,.2))}
+.chip{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),var(--card2);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.chip.score{background:linear-gradient(180deg,rgba(255,240,200,.2),rgba(212,169,60,.08));box-shadow:inset 0 1px 0 rgba(255,240,200,.35)}
+.seg button,.opt,.oxr button{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),#081D18;border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--z);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 8px 18px -10px rgba(0,0,0,.7)}
+input.field{background:#081D18;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);transition:border-color .2s,box-shadow .3s}
+input.field:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 4px rgba(156,207,185,.18)}
+.bar{box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.bar i{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),var(--brass);transition:width .9s var(--spring)}
+
+/* 유리 3곳: 상단 막대 · 아래 창 · 코드 입력 버튼 */
+.top{background:rgba(11,38,32,.62);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),0 10px 24px -18px rgba(0,0,0,.8)}
+.ov{background:rgba(4,16,13,.6);animation:ovIn .25s ease-out}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 90px),rgba(16,54,45,.8);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -20px 50px -20px rgba(0,0,0,.6);animation:sheetIn .6s var(--spring)}
+.fab{background:linear-gradient(180deg,rgba(255,248,220,.55),rgba(255,255,255,0) 50%,rgba(80,50,0,.15)),rgba(212,169,60,.86);
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -4px 10px rgba(90,55,0,.3),inset 0 0 0 1px rgba(255,255,255,.2),0 14px 30px -10px rgba(0,0,0,.7);animation:dropIn .7s var(--spring)}
+.fab::before{content:"";position:absolute;z-index:-1;left:14%;top:4px;width:36%;height:38%;border-radius:999px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top{background:rgba(11,38,32,.97)}.sheet{background:var(--card)}.fab{background-color:var(--gold)}}
+@keyframes ovIn{from{opacity:0}}
+@keyframes sheetIn{from{transform:translateY(46px) scale(.98);opacity:0}}
+@keyframes dropIn{from{transform:translateY(16px) scale(.6);opacity:0}}
+
+/* 누른 자리에 퍼지는 물방울 */
+.drip{position:absolute;z-index:0;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.75),rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 70%);mix-blend-mode:soft-light}
+.ghost .drip,.opt .drip,.zc .drip,.seg button:not(.on) .drip,.chip .drip,.gp .drip{mix-blend-mode:normal;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.28),rgba(156,207,185,.12) 45%,rgba(255,255,255,0) 70%)}
+.zc,.opt,.seg button,.gp,.chip,.oxr button{overflow:hidden}
+
+/* 단서를 얻으면 물방울이 톡 떨어지듯 */
+.clue.fresh{animation:clueDrop .7s var(--spring)}
+.clue.on .d{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+@keyframes clueDrop{0%{transform:translateY(-10px) scale(.7);opacity:0}60%{opacity:1}}
+.q.fresh{animation:solvedGlow 1.1s ease-out}
+@keyframes solvedGlow{0%{box-shadow:var(--rim),0 0 0 0 rgba(111,211,160,.5)}100%{box-shadow:var(--rim),0 0 0 14px rgba(111,211,160,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -287,6 +373,7 @@ const $app = document.getElementById("app");
 let S = load();
 let MAPSVG = null, view = { name:"home" }, adminTaps = [], showAnswers = false, flushing = false, flushTimer = null, flushAt = 0;
 const ORD = {};       // 순서 문제: 지금까지 누른 것
+const SEEN = {};      // 존마다 화면에 보여 준 단서 수 (새 단서만 물방울 연출)
 const H = {};         // 문제 입력 처리기 (key → handler)
 
 /* ---------- 도구 ---------- */
@@ -600,7 +687,8 @@ function renderZone(id){
   if(!st.enteredAt){ st.enteredAt = Date.now(); freezeZone(id); save(); }
   document.documentElement.style.setProperty("--z", z.color);
   const allSolved = su.items.every((_,k) => st.solved[k]);
-  const found = st.found.map(k => `<div class="clue on"><div class="p">${CIRC[su.pos[k]]}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
+  const fresh = SEEN[id] !== undefined && st.found.length > SEEN[id]; SEEN[id] = st.found.length;
+  const found = st.found.map((k, j) => `<div class="clue on${fresh && j === st.found.length - 1 ? " fresh" : ""}"><div class="p">${CIRC[su.pos[k]]}번째 자리</div><div class="d">${tok(su.type, su.code[su.pos[k]])}</div></div>`);
   while(found.length < su.n) found.push(`<div class="clue"><div class="p">단서</div><div class="d" style="color:var(--line)">?</div></div>`);
   const posters = z.posters || [], booths = z.booths || [];
   const hidN = posters.filter(p => S.pts["hid:"+norm(p.code)] !== undefined).length;
@@ -1377,6 +1465,65 @@ $app.addEventListener("click", e => {
 
 window.__game = { zoneById, zoneSetup, zoneDone, zstate, doEscape, tick, total, teamLink, parseTeam, joinFrom, openRoom, myPid, get S(){ return S; }, get view(){ return view; } };
 if("serviceWorker" in navigator && location.protocol === "https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+/* ---------- 물방울 연출 ----------
+   1) 누른 자리에서 물방울이 퍼짐 (transform·opacity 만 써서 싼 폰도 부드러움)
+   2) 크롬 계열(안드로이드 크롬·삼성 인터넷) + 넉넉한 폰에서만: 상단 막대·코드 입력 버튼 뒤가 물방울 렌즈처럼 굴절돼 보임.
+      아이폰 사파리는 이 기능이 없어 흐린 유리로 보입니다. (nikdelvin/liquid-glass 의 변위 지도 방식, MIT) */
+const Liquid = (() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const TAP = ".btn,.fab,.seg button,.opt,.zc,button.chip,.gp,.oxr button";
+  document.addEventListener("pointerdown", e => {
+    if(calm.matches) return;
+    const b = e.target.closest && e.target.closest(TAP);
+    if(!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = document.createElement("span");
+    d.className = "drip"; d.style.left = (e.clientX - r.left) + "px"; d.style.top = (e.clientY - r.top) + "px";
+    b.appendChild(d);
+    const k = Math.max(r.width, r.height) / 9;
+    const a = d.animate([{ transform:"scale(.2)", opacity:1 }, { transform:`scale(${k})`, opacity:0 }], { duration:620, easing:"cubic-bezier(.2,.8,.2,1)" });
+    a.onfinish = a.oncancel = () => d.remove();
+  }, { passive:true, capture:true });
+
+  const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  const strong = brands.some(x => /Chromium/.test(x.brand)) && (navigator.hardwareConcurrency || 4) >= 6 && (navigator.deviceMemory || 4) >= 4;
+  if(!strong) return { on:false };
+  const cache = new Map();
+  const map = (w, h, r, depth) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><style>.m{mix-blend-mode:screen}</style><defs>
+     <linearGradient id="Y" x1="0" x2="0" y1="${Math.ceil(r/h*15)}%" y2="${Math.floor(100-r/h*15)}%"><stop offset="0%" stop-color="#0F0"/><stop offset="100%" stop-color="#000"/></linearGradient>
+     <linearGradient id="X" x1="${Math.ceil(r/w*15)}%" x2="${Math.floor(100-r/w*15)}%" y1="0" y2="0"><stop offset="0%" stop-color="#F00"/><stop offset="100%" stop-color="#000"/></linearGradient></defs>
+     <rect width="${w}" height="${h}" fill="#808080"/><g filter="blur(2px)"><rect width="${w}" height="${h}" fill="#000080"/>
+     <rect width="${w}" height="${h}" fill="url(#Y)" class="m"/><rect width="${w}" height="${h}" fill="url(#X)" class="m"/>
+     <rect x="${depth}" y="${depth}" width="${w-2*depth}" height="${h-2*depth}" fill="#808080" rx="${r}" ry="${r}" filter="blur(${depth}px)"/></g></svg>`);
+  const filter = (w, h, r, depth, strength) => {
+    const key = [w, h, r, depth, strength].join("x");
+    if(!cache.has(key)) cache.set(key, "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="d" color-interpolation-filters="sRGB">
+       <feImage x="0" y="0" width="${w}" height="${h}" href="${map(w, h, r, depth)}" result="m"/>
+       <feDisplacementMap in="SourceGraphic" in2="m" scale="${strength}" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`) + "#d");
+    return cache.get(key);
+  };
+  const SPEC = [[".fab", 26, 10, 40, 6], [".top", 0, 8, 34, 10]];
+  let raf = 0;
+  function apply(){
+    raf = 0;
+    for(const [sel, rad, depth, strength, blur] of SPEC){
+      document.querySelectorAll(sel).forEach(el => {
+        const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+        if(!w || !h || el.dataset.lg === `${w}x${h}`) return;
+        el.dataset.lg = `${w}x${h}`;
+        const r = rad || 2;
+        el.style.backdropFilter = `blur(${blur/2}px) url("${filter(w, h, rad ? Math.min(r, h/2) : r, depth, strength)}") blur(${blur/2}px) saturate(170%)`;
+      });
+    }
+  }
+  const soon = () => { if(!raf) raf = requestAnimationFrame(apply); };
+  new MutationObserver(soon).observe(document.body, { childList:true, subtree:true });
+  addEventListener("resize", () => { document.querySelectorAll("[data-lg]").forEach(el => delete el.dataset.lg); soon(); });
+  soon();
+  return { on:true };
+})();
+
 applyContent();
 render();
 handleHash();

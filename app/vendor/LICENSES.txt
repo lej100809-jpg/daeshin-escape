@@ -2,3 +2,10 @@ jsQR.min.js     — jsQR 1.4 (https://github.com/cozmo/jsQR), Apache License 2.0
 qrcode.min.js   — qrcode-generator (https://github.com/kazuhikoarase/qrcode-generator), MIT License, Copyright (c) 2009 Kazuhiko Arase. esbuild 로 줄임.
 
 pdf.js 4.10.38 (pdfjs-dist) — Apache-2.0, Mozilla. 관리자 화면(admin.html)에서 PDF 포스터 첫 쪽을 그림으로 바꿀 때만 불러옵니다. 학생 게임은 쓰지 않습니다.
+
+물방울(리퀴드 글라스) 연출 — index.html 의 CSS "물방울 재질" 과 JS "Liquid" 부분은 아래 MIT 프로젝트의 방식을 고쳐 썼습니다.
+- nikdelvin/liquid-glass (MIT, © 2025 Nikita Stadnik): SVG 변위 지도 + feDisplacementMap 굴절 (크롬 계열에서만)
+- kevinbism/liquid-glass-effect (MIT, © 2025 Kevin Ramirez): 안쪽 그림자로 만든 유리 테두리
+- VII-Cae/hyalite--liquid-glass (MIT): 흐린 유리로 물러나는 방식
+- fians/Waves (MIT, © 2014-2018 Alfiana E. Sibuea): 누른 자리 물결 아이디어
+- 스프링 곡선 linear() 값은 감쇠 진동 공식으로 직접 계산 (KevinGrajeda/tailwindcss-spring 의 공식, MIT)
