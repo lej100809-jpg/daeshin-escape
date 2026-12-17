@@ -94,9 +94,9 @@ async def main():
         evs = [x["id"] for x in info if x["ev"]]
         ok(len(evs) == 3 and set(evs) == {"2-5", "프로젝트 2실", "프로젝트 1실"}, f"협동 미션은 정해진 스테이션 3곳에 꼭 배정 ({evs})")
         ok(await pg.evaluate("document.querySelectorAll('.coophome .rc').length") == 3, "홈에 내 협동 미션 3곳 표시")
-        # 지도에서 교실을 누르면 포스터만 (문제·탈출문 없음)
+        # 게임 안 포스터 보기는 꺼 둠(12-17): 지도에서 교실을 누르면 바로 그 교실 문제
         await pg.evaluate("document.querySelector('#mapinner rect.zr:not(.empty)').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(500)
-        ok(await pg.evaluate("__game.view.name") == "exhibit" and await pg.locator(".guide .gp").count() > 0 and await pg.locator(".qs, [data-act=door]").count() == 0, "지도에서 교실 누르면 포스터만 보임")
+        ok(await pg.evaluate("__game.view.name") == "zone" and await pg.locator(".guide").count() == 0 and await pg.locator(".qs").count() == 1, "지도에서 교실 누르면 바로 문제 (포스터 목록 없음)")
         await pg.click("[data-act=home]"); await pg.wait_for_timeout(400)
         ok(all(x["n"] == x["pick"] for x in info), "협동 미션은 자물쇠 단서와 따로 (보너스)")
         await pg.screenshot(path="/tmp/rooms-home.png", full_page=True)
@@ -105,15 +105,8 @@ async def main():
         target = next(x for i, x in enumerate(info) if rooms[[r["id"] for r in rooms].index(x["id"])] and [r["id"] for r in rooms].index(x["id"]) % 2 == 1 and not x["ev"])
         rid = target["id"]
         await pg.click(f".rc[data-zone='{rid}']"); await pg.wait_for_timeout(900)
-        ncat = await pg.evaluate("document.querySelectorAll('.gcat').length")
-        ok(ncat == 2, f"{rid}: 포스터가 분류별로 나뉘어 보임 ({ncat}개 분류)")
-        ok(await pg.evaluate("!!document.querySelector('.q.gate') && !document.querySelector('[data-in],[data-opt],[data-ord]')"), "포스터를 다 보기 전에는 문제가 잠겨 있음")
-        await pg.screenshot(path="/tmp/rooms-room-locked.png", full_page=True)
-        n = await pg.evaluate("document.querySelectorAll('.guide .gp').length")
-        for i in range(n):
-            await pg.click(f".guide .gp >> nth={i}"); await pg.wait_for_timeout(300)
-            await pg.click("#ov [data-close]"); await pg.wait_for_timeout(300)
-        ok(await pg.evaluate("!document.querySelector('.q.gate')"), "포스터를 다 보면 문제가 열림")
+        ok(await pg.evaluate("document.querySelectorAll('.guide,.gcat').length") == 0, f"{rid}: 교실 안에 포스터 목록 없음")
+        ok(await pg.evaluate("!document.querySelector('.q.gate') && !!document.querySelector('[data-in],[data-opt],[data-ord]')"), "포스터를 안 봐도 문제가 바로 열림")
         await pg.screenshot(path="/tmp/rooms-room-open.png", full_page=True)
         su = await pg.evaluate(f"""() => {{ const z = __game.zoneById({json.dumps(rid)}), su = __game.zoneSetup(z);
           return {{ type: su.type, code: su.code, items: su.items.map(it => it.kind === 'q' ? z.pool[it.i].src : 'ev') }}; }}""")
@@ -141,7 +134,8 @@ async def main():
         # 숨은 코드 (가려진 코드로도 맞게 인식)
         code = next(p["code"] for ps in plain["zones"].values() for p in ps if p["room"] == rid)
         await pg.click("#fab"); await pg.wait_for_timeout(200); await pg.fill("#cin", code); await pg.click("#cok"); await pg.wait_for_timeout(300)
-        ok("점" in (await pg.inner_text("#cres")), f"서버 포스터 숨은 코드 {code} 입력 → 점수")
+        ok("점" not in (await pg.inner_text("#cres")), f"숨은 코드는 꺼 둠(12-17): {code} 입력해도 점수 없음")
+        ok(await pg.evaluate("!document.body.innerText.includes('숨은 코드')"), "화면 어디에도 '숨은 코드' 안내 없음")
         # 협동 스테이션: 서버 없이 조각을 이어 붙인 답으로도 성공 (QR 교환 모드)
         if await pg.is_visible("#ov"): await pg.click("#ov [data-close] >> nth=-1"); await pg.wait_for_timeout(300)
         await pg.screenshot(path="/tmp/rooms-beforehome.png")

@@ -753,7 +753,7 @@ function paintMap(root){
     el.classList.toggle("done", zoneDone(z.id));
     el.classList.toggle("next", z.id === nz);
     el.classList.toggle("lockz", !zoneOpen(z.id));
-    el.addEventListener("click", () => ROOMS ? openExhibit(z.id) : openZone(z.id));
+    el.addEventListener("click", () => ROOMS && POSTER_VIEW ? openExhibit(z.id) : openZone(z.id));
   });
   const NS = "http://www.w3.org/2000/svg";
   svg.querySelectorAll(SEL).forEach(el => {
@@ -904,7 +904,7 @@ async function renderHome(){
     const su = zoneSetup(z), st = S.zones[id];
     const pips = [...Array(su.n)].map((_,i) => `<i class="${st && st.solved[i] ? "on":""}"></i>`).join("");
     const ev = z.event ? `<span class="tag ev">${z.event.size === 2 ? "짝 미션" : `${z.event.size}인 파티`}</span>` : "";
-    const hid = (z.posters||[]).length ? `<span class="tag">코드 ${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
+    const hid = HIDDEN_CODES && (z.posters||[]).length ? `<span class="tag">코드 ${(z.posters||[]).filter(p => S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined).length}/${z.posters.length}</span>` : "";
     const status = done ? `<span class="tag ok">탈출 완료</span>` : !open ? `<span class="tag">앞 존을 먼저</span>` : (id === nz ? `<span class="tag next">${fixed ? "지금 갈 곳" : "여기부터"}</span>` : "");
     return `<button class="zc ${done?"done":""} ${open?"":"locked"}" data-zone="${id}">
       <div class="dot" style="background:${z.color}">${done ? ic("check") : tok(LOCKS[su.type].mark === "↗" ? "arrow" : "symbol", LOCKS[su.type].mark)}</div>
@@ -918,7 +918,7 @@ async function renderHome(){
     return `<section class="area" style="--ac:${a.color}"><div class="ah"><i></i><b>${esc(a.name)}</b><span>${dn}/${rs.length} 탈출</span></div>
       <div class="rl">${rs.map(z => { const st = S.zones[z.id], g = z.guide || [], seen = g.filter(p => S.seen && S.seen[p.id]).length, done = zoneDone(z.id), solved = st ? st.solved.filter(Boolean).length : 0;
         return `<button class="rc ${done ? "done" : ""} ${z.id === nz ? "next" : ""}" data-zone="${esc(z.id)}"><span class="rn">${esc(z.name)}</span>
-          <span class="rs">${done ? `${ic("check")}탈출` : g.length && seen < g.length ? `포스터 ${seen}/${g.length} 봄` : `내 문제 ${solved}/${zoneSetup(z).n}`}</span></button>`; }).join("")}</div></section>`;
+          <span class="rs">${done ? `${ic("check")}탈출` : POSTER_VIEW && g.length && seen < g.length ? `포스터 ${seen}/${g.length} 봄` : `내 문제 ${solved}/${zoneSetup(z).n}`}</span></button>`; }).join("")}</div></section>`;
   }).join("");
   const all = finalOk(), coopLeft = Math.max(0, coopNeed() - coopDoneN());
   const waitCoop = !all && coopLeft && clearedCount() >= finalN();
@@ -929,13 +929,13 @@ async function renderHome(){
       <div class="head"><b>학교 지도</b><button class="btn ghost small" data-act="zoom">확대</button></div>
       <div class="mapwrap" id="mapwrap"><div class="mapinner" id="mapinner"></div></div>
       <div class="legend">${G.areas.map(z => `<span><b style="background:${z.color}"></b>${esc(z.name)}</span>`).join("")}</div>
-      <p class="small muted" style="margin:8px 14px 0">${ROOMS ? "교실을 누르면 그 반에 전시된 포스터를 볼 수 있어요. 문제는 아래 교실 목록에서 풀어요." : "색칠된 교실을 누르면 그 존이 열려요."}</p>
+      <p class="small muted" style="margin:8px 14px 0">${ROOMS ? (POSTER_VIEW ? "교실을 누르면 그 반에 전시된 포스터를 볼 수 있어요. 문제는 아래 교실 목록에서 풀어요." : "교실을 누르면 그 반 문제가 열려요.") : "색칠된 교실을 누르면 그 존이 열려요."}</p>
     </div>
     ${ROOMS ? coopHome() + `<div class="rooms">${roomList}</div>` : `<div class="zl">${cards}</div>`}
     <details class="card help"><summary style="font-weight:600">게임 방법과 점수 얻는 법</summary><ol style="padding-left:18px;margin:10px 0 0">
-      ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 그 반 포스터를 모두 보면 그곳 내 문제가 열려요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출${coopNeed() ? `하고 협동 미션 ${coopNeed()}개를 마치` : ""}면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
+      ${ROOMS ? `<li>나에게 배정된 문제 ${G.zones.reduce((a, z) => a + zoneSetup(z).items.filter(it => it.kind === "q").length, 0)}개가 교실 ${G.zones.length}곳에 나뉘어 있어요. 교실에 가서 벽에 붙은 포스터를 보며 그곳 내 문제를 풀어요. 다 풀면 단서로 자물쇠를 열어 그 반을 탈출해요. <b>+${clearPts()}점</b></li><li>${finalN()}곳을 탈출${coopNeed() ? `하고 협동 미션 ${coopNeed()}개를 마치` : ""}면 <b>최종 탈출</b>이에요. <b>+${SC.allClear}점</b></li>` : `<li>존에 가서 포스터 속 단서로 문제를 풀고, 그 존의 자물쇠를 열어 탈출해요. <b>+${SC.zoneClear}점</b></li>`}
       <li>${ic("bolt")}문제를 풀다 보면 <b>돌발 미션</b>이 갑자기 떠요. 시간 안에 풀면 <b>+${SC.surprise}점</b></li>
-      <li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 '코드 입력'에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>
+      ${HIDDEN_CODES ? "" : "<!--"}<li>${ic("search")}포스터마다 <b>숨은 코드</b> 스티커가 있어요. 찾아서 오른쪽 아래 '코드 입력'에 넣으면 <b>+${SC.hidden}점</b>, ${ROOMS ? "한 반을" : "한 존을"} 다 모으면 <b>+${SC.hiddenSet}점</b></li>${HIDDEN_CODES ? "" : "-->"}
       <li>${ic("mic")}부스에서 발표를 끝까지 들으면 <b>발표 코드</b>를 알려 줘요. <b>+${SC.talk}점</b></li>
       <li>${ic("vote")}${ROOMS ? "반을" : "존을"} 탈출하면 가장 인상 깊은 포스터에 투표해요. <b>+${SC.vote}점</b></li>
       <li>${ic("game")}존마다 미니게임이 있어요 (그 존의 교실 어디서나). 처음 한 번 최대 <b>+${SC.miniMax}점</b></li>
@@ -995,7 +995,7 @@ function renderZone(id){
       <h2>${esc(z.name)} ${zoneDone(id) ? `<span class="donemark">${ic("check")}</span>` : ""}</h2>
       <div class="pl">${esc(z.place)}</div>
       <div class="story">${esc(z.story)}</div>
-      <div class="pillrow"><span class="lockname">${ic("lock")}${LOCKS[su.type].name}</span>${posters.length ? `<span class="lockname">${ic("search")}숨은 코드 ${hidN}/${posters.length}</span>` : ""}${booths.length ? `<span class="lockname">${ic("mic")}발표 ${talkN}/${booths.length}</span>` : ""}</div>
+      <div class="pillrow"><span class="lockname">${ic("lock")}${LOCKS[su.type].name}</span>${HIDDEN_CODES && posters.length ? `<span class="lockname">${ic("search")}숨은 코드 ${hidN}/${posters.length}</span>` : ""}${booths.length ? `<span class="lockname">${ic("mic")}발표 ${talkN}/${booths.length}</span>` : ""}</div>
     </div>
     ${guideCard(z)}
     <div class="card">
@@ -1008,7 +1008,7 @@ function renderZone(id){
       ${z.mini ? `<div class="q side"><div class="no">${ic("game")}미니게임: ${z.mini.type === "memory" ? "카드 짝 맞추기" : "5초 OX 스피드"}</div>
         <div class="tx">${miniPts !== undefined ? `내 점수 ${miniPts} / ${SC.miniMax}점 (연습은 계속 가능)` : `처음 한 번 최대 ${SC.miniMax}점`}</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="mini">${miniPts !== undefined ? "다시 하기" : "시작하기"}</button></div></div>` : ""}
-      ${posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 ${hidN}/${posters.length}</div>
+      ${HIDDEN_CODES && posters.length ? `<div class="q side"><div class="no">${ic("search")}숨은 코드 찾기 ${hidN}/${posters.length}</div>
         <div class="tx">이 ${ROOMS ? "반" : "존"} 포스터 구석에 숨은 코드 스티커를 찾아 '코드 입력'에 넣으세요. 하나에 ${SC.hidden}점, 다 모으면 보너스 ${SC.hiddenSet}점</div>
         <div style="margin-top:12px"><button class="btn ghost" data-act="score">내 도감 보기</button></div></div>` : ""}
       ${zoneDone(id) && posters.length && !voted ? `<div class="q side"><div class="no">${ic("vote")}인기 포스터 투표</div><div class="tx">가장 인상 깊었던 포스터에 한 표 +${SC.vote}점</div><div style="margin-top:12px"><button class="btn ghost" data-act="vote">투표하기</button></div></div>` : ""}
@@ -1179,7 +1179,11 @@ function online(){ return !!SERVER && navigator.onLine !== false; }
 const GC = window.GAME_CONTENT;
 const BASE = G.zones.map(z => Object.assign({}, z));
 G.areas = BASE;                               // 존 = 지도 색 묶음
-const ROOMS = !!(G.rooms && G.rooms.length);  // 반(교실)마다 작은 탈출방
+const ROOMS = !!(G.rooms && G.rooms.length);
+// 게임 안 포스터 보기 (지도→포스터, 교실 안 포스터 목록, "포스터를 다 봐야 문제 열림"). 사용자 요청으로 끔(12-17). 다시 켜려면 true.
+const POSTER_VIEW = false;
+// 숨은 코드 스티커: 이번 행사는 붙이지 않음(12-17). 안내·찾기 칸·도감·코드 입력에서 뺌. 다시 쓰려면 true.
+const HIDDEN_CODES = false;  // 반(교실)마다 작은 탈출방
 function areaOf(z){ return G.areas.find(a => a.id === (z && z.area)) || z; }
 let CONTENT = (() => { try{ return JSON.parse(localStorage.getItem(GC.cacheKey)) || null; }catch(e){ return null; } })();
 // 학생마다: 전체 문제 은행에서 totalQuestions 개를 교실마다 고르게 나누고, 존의 협동 미션은 그 존 교실 중 한 곳에만
@@ -1222,8 +1226,9 @@ async function fetchContent(){
   }catch(e){}
 }
 function thumbUrl(id, big){ return `${SERVER}/api/poster/${id}/${big ? "view" : "thumb"}`; }
-function seenAll(z){ const g = z.guide || []; return !g.length || g.every(p => S.seen && S.seen[p.id]); }
+function seenAll(z){ if(!POSTER_VIEW) return true; const g = z.guide || []; return !g.length || g.every(p => S.seen && S.seen[p.id]); }
 function guideCard(z){
+  if(!POSTER_VIEW) return "";
   const g = z.guide || [];
   if(!g.length) return "";
   const n = g.filter(p => S.seen && S.seen[p.id]).length;
@@ -1545,14 +1550,14 @@ function findCode(val){
   if(!norm(val)) return null;
   const v = SEAL.codeKey(val);
   for(const z of G.zones){
-    for(const p of (z.posters||[])) if(SEAL.codeKey(p.code) === v) return { kind:"hid", z, p };
+    if(HIDDEN_CODES) for(const p of (z.posters||[])) if(SEAL.codeKey(p.code) === v) return { kind:"hid", z, p };
     for(const p of (z.booths||[])) if(SEAL.codeKey(p.code) === v) return { kind:"talk", z, p };
   }
   return null;
 }
 function openCodeInput(){
   if(busy()) return;
-  sheet(`<h3>${ic("search")}코드 입력</h3><p class="small muted" style="margin:6px 0 0;line-height:1.55">포스터 구석의 <b>숨은 코드</b>나 부스에서 들은 <b>발표 코드</b>를 넣으세요.</p>
+  sheet(`<h3>${ic("search")}코드 입력</h3><p class="small muted" style="margin:6px 0 0;line-height:1.55">${HIDDEN_CODES ? "포스터 구석의 <b>숨은 코드</b>나 부스에서 들은 <b>발표 코드</b>를 넣으세요." : "부스에서 발표를 끝까지 듣고 받은 <b>발표 코드</b>를 넣으세요."}</p>
     <div class="ans"><input class="field" id="cin" placeholder="예) 별빛27" autocomplete="off"><button class="btn" id="cok">확인</button></div>
     <div id="cres" style="margin-top:12px;min-height:24px"></div>
     <button class="btn ghost" data-close style="margin-top:8px">닫기</button>`, el => {
@@ -1724,7 +1729,7 @@ function renderScore(){
   const rows = [
     [ROOMS ? "교실 탈출" : "존 탈출", sumBy("zone:") + sumBy("all")],
     ["돌발 미션", sumBy("sur:")],
-    ["숨은 코드", sumBy("hid:") + sumBy("set:")],
+    ...(HIDDEN_CODES ? [["숨은 코드", sumBy("hid:") + sumBy("set:")]] : []),
     ["발표 코드", sumBy("talk:")],
     ["인기 포스터 투표", sumBy("vote:")],
     ["미니게임", sumBy("mini:")],
@@ -1733,7 +1738,7 @@ function renderScore(){
   const zones = G.zones.map(z => {
     const st = S.zones[z.id], su = zoneSetup(z);
     const sres = st && st.sur ? Object.values(st.sur.res) : [];
-    const pH = (z.posters||[]).map(p => `<div class="${S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
+    const pH = !HIDDEN_CODES ? "" : (z.posters||[]).map(p => `<div class="${S.pts["hid:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
     const pB = (z.booths||[]).map(p => `<div class="${S.pts["talk:"+SEAL.codeKey(p.code)] !== undefined ? "on" : ""}">${esc(p.name)}</div>`).join("");
     return `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="width:12px;height:12px;border-radius:4px;background:${z.color};display:inline-block"></b><b style="font-size:17px">${esc(z.name)}</b></div>
       <div class="zstat"><span>탈출<b>${zoneDone(z.id) ? "완료" : "아직"}</b></span><span>돌발 미션<b>${sres.filter(x=>x==="ok").length}/${su.sur.length}</b></span><span>투표<b>${S.pts["vote:"+z.id] !== undefined ? "완료" : "아직"}</b></span><span>미니게임<b>${S.pts["mini:"+z.id] !== undefined ? S.pts["mini:"+z.id] + "점" : "아직"}</b></span></div>
@@ -1744,7 +1749,7 @@ function renderScore(){
     <button class="back" data-act="home" style="margin-top:8px">${ic("back")}지도로</button>
     <div class="card" style="text-align:center"><div class="small muted">내 점수</div><div class="scorebig">${total()}</div>
       <div class="brk narrow" style="text-align:left">${rows.map(r => `<span class="${r[1] ? "" : "zero"}">${r[0]}</span><b class="${r[1] ? "" : "zero"}">${r[1]}점</b>`).join("")}</div>
-      <p class="small muted" style="margin:12px 0 0">아래에서 점선 동그라미인 곳이 아직 못 찾은 포스터와 부스예요.</p></div>
+      <p class="small muted" style="margin:12px 0 0">아래에서 점선 동그라미인 곳이 아직 ${HIDDEN_CODES ? "못 찾은 포스터와 " : "발표를 못 들은 "}부스예요.</p></div>
     ${zones}`;
 }
 

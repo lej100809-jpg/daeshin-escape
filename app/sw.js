@@ -1,5 +1,5 @@
 // 오프라인 대비: 한 번 열린 화면·지도·글꼴을 폰에 저장해 두고, 인터넷이 끊겨도 게임이 계속되게 합니다.
-const CACHE = "dsescape-v11";
+const CACHE = "dsescape-v12";
 const FILES = ["./", "index.html", "questions.js", "content.js", "seal.js", "map.svg", "map-bg.jpg",
   "fonts/Paperlogy-4Regular.woff2", "fonts/Paperlogy-6SemiBold.woff2", "fonts/Paperlogy-8ExtraBold.woff2",
   "vendor/qrcode.min.js", "vendor/jsQR.min.js", "vendor/hairline-vault.min.js", "manifest.webmanifest",
